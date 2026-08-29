@@ -8,6 +8,14 @@ export const metadata: Metadata = {
   alternates: {
     canonical: siteUrl,
   },
+  robots: {
+    index: false,
+    follow: true,
+    googleBot: {
+      index: false,
+      follow: true,
+    },
+  },
   title: "Datacom Enterprise Pte Ltd",
   description:
     "Reliable IT services, business IT products, data center products, and AI workstation solutions.",

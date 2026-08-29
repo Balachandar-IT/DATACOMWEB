@@ -1,6 +1,21 @@
 ﻿export type ShopCatalogOption = {
   name: string;
   values: string[];
+  type?: "choice" | "color";
+  choices?: Array<{
+    color?: string;
+    image?: string;
+    selectionId?: number;
+    value: string;
+  }>;
+};
+
+export type ShopCatalogVariant = {
+  id?: string;
+  price: string;
+  priceCents: number;
+  selections: Record<string, string>;
+  stock: "in" | "out";
 };
 
 export type ShopCatalogProduct = {
@@ -17,6 +32,7 @@ export type ShopCatalogProduct = {
   sale: boolean;
   quantity: boolean;
   options: ShopCatalogOption[];
+  variants?: ShopCatalogVariant[];
 };
 
 export const shopCatalogPages = [
@@ -45,14 +61,79 @@ export const shopCatalogPages = [
           "values": [
             "Core Ultra 5",
             "Core Ultra 7"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Core Ultra 5"
+            },
+            {
+              "selectionId": 2,
+              "value": "Core Ultra 7"
+            }
           ]
         },
         {
           "name": "Storage",
           "values": [
-            "1TB SSD",
-            "512GB SSD"
+            "512GB SSD",
+            "1TB SSD"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "512GB SSD"
+            },
+            {
+              "selectionId": 4,
+              "value": "1TB SSD"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "2bc614e0-ba4c-482f-a345-fd16c255282c",
+          "price": "SGD 3,709.00",
+          "priceCents": 370900,
+          "selections": {
+            "Processor": "Core Ultra 5",
+            "Storage": "512GB SSD"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "1885f041-58d3-490c-a011-a64263d4a86e",
+          "price": "SGD 3,209.00",
+          "priceCents": 320900,
+          "selections": {
+            "Processor": "Core Ultra 5",
+            "Storage": "1TB SSD"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "54871e66-4373-4b2c-a8c5-ef11f5b548c0",
+          "price": "SGD 4,209.00",
+          "priceCents": 420900,
+          "selections": {
+            "Processor": "Core Ultra 7",
+            "Storage": "512GB SSD"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "418506e9-e031-409a-a071-1cea33767aeb",
+          "price": "SGD 4,409.00",
+          "priceCents": 440900,
+          "selections": {
+            "Processor": "Core Ultra 7",
+            "Storage": "1TB SSD"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -75,13 +156,28 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "50f0aa8e-e642-4eab-b4bf-69ec561eaed0",
+          "price": "SGD 92.00",
+          "priceCents": 9200,
+          "selections": {
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -103,12 +199,15 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         },
         {
@@ -116,7 +215,41 @@ export const shopCatalogPages = [
           "values": [
             "1U",
             "2U"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "1U"
+            },
+            {
+              "selectionId": 3,
+              "value": "2U"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "a2301d1c-376d-4147-9c40-457b9b26d282",
+          "price": "SGD 22.00",
+          "priceCents": 2200,
+          "selections": {
+            "Color": "Black",
+            "Rack-U": "1U"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "26757bff-4f4d-4c23-9c17-8f919efcfb89",
+          "price": "SGD 37.00",
+          "priceCents": 3700,
+          "selections": {
+            "Color": "Black",
+            "Rack-U": "2U"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -139,21 +272,42 @@ export const shopCatalogPages = [
         {
           "name": "Door",
           "values": [
-            "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "87060078-0213-4493-b765-f539b81bb06a",
+          "price": "SGD 2,849.00",
+          "priceCents": 284900,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -171,26 +325,47 @@ export const shopCatalogPages = [
       "productHref": "/product-page/tough-cx-42u-800mm-x-1200mm-d-compartmequipment-rack-bi-fold-perforateddoor",
       "stock": "out",
       "sale": false,
-      "quantity": false,
+      "quantity": true,
       "options": [
         {
           "name": "Door",
           "values": [
-            "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "25e6422f-45bf-4281-ab1d-4b27577e5d40",
+          "price": "SGD 2,559.00",
+          "priceCents": 255900,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -218,21 +393,42 @@ export const shopCatalogPages = [
         {
           "name": "Door",
           "values": [
-            "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "21062405-3afb-4962-8c8a-094c39d4a48e",
+          "price": "SGD 1,440.00",
+          "priceCents": 144000,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -260,21 +456,42 @@ export const shopCatalogPages = [
         {
           "name": "Door",
           "values": [
-            "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "8e4ef736-225d-4aab-8cdc-2ef056e4cebc",
+          "price": "SGD 1,486.00",
+          "priceCents": 148600,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -301,21 +518,42 @@ export const shopCatalogPages = [
         {
           "name": "Door",
           "values": [
-            "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "81599f7b-defa-4e93-9c47-bc5203768a6f",
+          "price": "SGD 1,590.00",
+          "priceCents": 159000,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -343,21 +581,42 @@ export const shopCatalogPages = [
         {
           "name": "Door",
           "values": [
-            "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "99f324d3-a888-47b2-85ac-b848f24ecfe7",
+          "price": "SGD 1,660.00",
+          "priceCents": 166000,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -383,21 +642,42 @@ export const shopCatalogPages = [
         {
           "name": "Door",
           "values": [
-            "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "c9b940a9-fb76-4bbb-b9d4-c8fcd1cd1d88",
+          "price": "SGD 2,450.00",
+          "priceCents": 245000,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -423,21 +703,42 @@ export const shopCatalogPages = [
         {
           "name": "Door",
           "values": [
-            "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "a64bcc64-acf2-432f-b955-fbe5ec47b01e",
+          "price": "SGD 2,750.00",
+          "priceCents": 275000,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -462,21 +763,42 @@ export const shopCatalogPages = [
         {
           "name": "Door",
           "values": [
-            "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "f08e779f-ce6c-4064-96f1-3623010d91cc",
+          "price": "SGD 2,370.00",
+          "priceCents": 237000,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -502,21 +824,42 @@ export const shopCatalogPages = [
         {
           "name": "Door",
           "values": [
-            "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "306a0bee-eab3-4219-ab59-bd8fd1509ad9",
+          "price": "SGD 2,289.00",
+          "priceCents": 228900,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -545,20 +888,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "a48eb0ac-a8fe-4c4f-8dd8-190d00914895",
+          "price": "SGD 1,599.00",
+          "priceCents": 159900,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "f4a7bbf6-469d-474f-881f-d87a9aa6bcbf",
+          "price": "SGD 1,649.00",
+          "priceCents": 164900,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -587,25 +966,61 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "d37c8f25-7917-4c45-acb7-370fffab1f7e",
+          "price": "SGD 1,369.00",
+          "priceCents": 136900,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "91bc2e9c-2100-469b-aea8-93feeb8f0baf",
+          "price": "SGD 1,419.00",
+          "priceCents": 141900,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
     {
-      "title": "DS423+ Seagate Iron Wolf聽聽3.5 4TB x 2聽 unit",
+      "title": "DS423+ Seagate Iron Wolf 3.5 4TB x 2 unit",
       "slug": "synology-diskstation-ds423-1",
       "price": "SGD 1,157.00",
       "comparePrice": "",
@@ -618,8 +1033,9 @@ export const shopCatalogPages = [
       "productHref": "/product-page/synology-diskstation-ds423-1",
       "stock": "out",
       "sale": false,
-      "quantity": false,
-      "options": []
+      "quantity": true,
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "DS423+Synology Plus Series 3.5 4TB",
@@ -636,7 +1052,7 @@ export const shopCatalogPages = [
       "stock": "out",
       "ribbon": "SALE",
       "sale": true,
-      "quantity": false,
+      "quantity": true,
       "options": []
     },
     {
@@ -658,11 +1074,11 @@ export const shopCatalogPages = [
       "stock": "out",
       "ribbon": "SALE",
       "sale": true,
-      "quantity": false,
+      "quantity": true,
       "options": []
     },
     {
-      "title": "HPE ProLiant DL320 Gen11 5416S 2.0GHz 16鈥慶ore 1P 32GB鈥慠 MR408i鈥憃 8SFF 500W PS Se",
+      "title": "HPE ProLiant DL320 Gen11 5416S 2.0GHz 16‑core 1P 32GB‑R MR408i‑o 8SFF 500W PS Se",
       "slug": "hpe-proliant-dl320-gen11-5416s-2-0ghz-16-core-1p-32gb-r-mr408i-o-8sff-500w-ps-se",
       "price": "SGD 0.00",
       "comparePrice": "",
@@ -678,7 +1094,7 @@ export const shopCatalogPages = [
       "stock": "out",
       "ribbon": "SALE",
       "sale": true,
-      "quantity": false,
+      "quantity": true,
       "options": []
     },
     {
@@ -698,7 +1114,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "Tough 24 way PDU 32A (20) C13 (4) C19, input C Form 32A",
@@ -718,7 +1135,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "Tough 24 ways 13A Power Distribution Outlet with 13A Input, 3M cable",
@@ -737,7 +1155,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "Tough 6 way PDU 32A UK 3PIN , input C Form 32A",
@@ -756,7 +1175,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "Tough  12 way PDU 32A UK 3Pin , input C Form 32A",
@@ -775,7 +1195,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     }
   ],
   [
@@ -796,7 +1217,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "Tough 13 Way 13A  250V 50/60Hz Power Distribution Outlet with CE Approval",
@@ -815,7 +1237,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "Tough PDU 12port UK socket output C Form",
@@ -834,7 +1257,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "ToughPDU 12port UK socket output A13",
@@ -853,7 +1277,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "HP EliteBook 640",
@@ -868,8 +1293,9 @@ export const shopCatalogPages = [
       "productHref": "/product-page/thinkpad-x1-carbon-gen-11-14-intel-i7",
       "stock": "out",
       "sale": false,
-      "quantity": false,
-      "options": []
+      "quantity": true,
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "Tough PDU 19inch 12port UK C13 Socket output A13",
@@ -888,7 +1314,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "Tough PDU 19inch 10port UK C13 Socket output A13",
@@ -907,7 +1334,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "Tough PDU 19inch 8port UK C13 socket output A13",
@@ -926,7 +1354,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "Tough PDU 6port Universal with A13 plug",
@@ -945,7 +1374,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "Tough PDU 19inch 6port  UK socket output C14",
@@ -963,7 +1393,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "Tough PDU 6 Way 13A 250V 50/60Hz Outlet with CE Approval c/w C13 plug",
@@ -981,7 +1412,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "Lenovo-ThinkPad E14 Gen 5 (14\" Intel)",
@@ -1001,7 +1433,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "Dell-Latitude 3440 Laptop - i5",
@@ -1018,8 +1451,9 @@ export const shopCatalogPages = [
       "productHref": "/product-page/dell-latitude-3440-laptop",
       "stock": "out",
       "sale": false,
-      "quantity": false,
-      "options": []
+      "quantity": true,
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "APC UPS Network Management Card 3 with Environmental Monitoring AP9641",
@@ -1034,8 +1468,9 @@ export const shopCatalogPages = [
       "productHref": "/product-page/apc-ups-network-management-card-3-with-environmental-monitoring-ap9641",
       "stock": "out",
       "sale": false,
-      "quantity": false,
-      "options": []
+      "quantity": true,
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "APC Back-UPS Pro,BR1500GI",
@@ -1050,8 +1485,9 @@ export const shopCatalogPages = [
       "productHref": "/product-page/apc-back-ups-pro-br1500gi-1500va-865w-tower-230v",
       "stock": "out",
       "sale": false,
-      "quantity": false,
-      "options": []
+      "quantity": true,
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "Fixed Tray for Equipment Rack (1000mm)",
@@ -1072,9 +1508,18 @@ export const shopCatalogPages = [
           "name": "Color",
           "values": [
             "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "BR650MI",
@@ -1090,8 +1535,9 @@ export const shopCatalogPages = [
       "productHref": "/product-page/br650mi",
       "stock": "out",
       "sale": false,
-      "quantity": false,
-      "options": []
+      "quantity": true,
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "SRV2KI",
@@ -1109,7 +1555,7 @@ export const shopCatalogPages = [
       "stock": "out",
       "ribbon": "BEST SELLER",
       "sale": true,
-      "quantity": false,
+      "quantity": true,
       "options": []
     },
     {
@@ -1127,8 +1573,9 @@ export const shopCatalogPages = [
       "productHref": "/product-page/apc-smart-ups-rt-surtrk2-19-rail-kit-for-smart-ups-rt",
       "stock": "out",
       "sale": false,
-      "quantity": false,
-      "options": []
+      "quantity": true,
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "APC Smart-UPS SURT1000XLIM  1000VA 230-Marine",
@@ -1146,7 +1593,7 @@ export const shopCatalogPages = [
       "stock": "out",
       "ribbon": "Marine-Grade",
       "sale": true,
-      "quantity": false,
+      "quantity": true,
       "options": []
     },
     {
@@ -1176,10 +1623,40 @@ export const shopCatalogPages = [
         {
           "name": "Sliding Rail Kit",
           "values": [
-            "None",
             "RKS-01",
-            "RKS-02"
+            "None"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 12,
+              "value": "RKS-01"
+            },
+            {
+              "selectionId": 13,
+              "value": "None"
+            }
           ]
+        }
+      ],
+      "variants": [
+        {
+          "id": "6932bbcf-1b25-422e-929f-1e1e1d6c9ea0",
+          "price": "SGD 6,230.00",
+          "priceCents": 623000,
+          "selections": {
+            "Sliding Rail Kit": "RKS-01"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "df99e0ad-4394-47a9-8779-fd25c999477e",
+          "price": "SGD 6,100.00",
+          "priceCents": 610000,
+          "selections": {
+            "Sliding Rail Kit": "None"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -1208,10 +1685,40 @@ export const shopCatalogPages = [
         {
           "name": "Sliding Rail Kit",
           "values": [
-            "None",
-            "RKS-01",
-            "RKS-02"
+            "RKS-02",
+            "None"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "RKS-02"
+            },
+            {
+              "selectionId": 6,
+              "value": "None"
+            }
           ]
+        }
+      ],
+      "variants": [
+        {
+          "id": "d95f779e-1af1-416a-98da-d497a403df67",
+          "price": "SGD 1,956.92",
+          "priceCents": 195692,
+          "selections": {
+            "Sliding Rail Kit": "RKS-02"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "0ca89d8e-5585-4123-affb-547deb867230",
+          "price": "SGD 1,826.92",
+          "priceCents": 182692,
+          "selections": {
+            "Sliding Rail Kit": "None"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -1238,10 +1745,40 @@ export const shopCatalogPages = [
         {
           "name": "Sliding Rail Kit",
           "values": [
-            "None",
-            "RKS-01",
-            "RKS-02"
+            "RKS-02",
+            "None"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "RKS-02"
+            },
+            {
+              "selectionId": 6,
+              "value": "None"
+            }
           ]
+        }
+      ],
+      "variants": [
+        {
+          "id": "d749bb58-0b1b-41aa-bbd8-caaa6a1a0094",
+          "price": "SGD 5,952.00",
+          "priceCents": 595200,
+          "selections": {
+            "Sliding Rail Kit": "RKS-02"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "547a3837-cdce-4489-aeff-bd055de32dd4",
+          "price": "SGD 5,822.00",
+          "priceCents": 582200,
+          "selections": {
+            "Sliding Rail Kit": "None"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -1269,10 +1806,40 @@ export const shopCatalogPages = [
         {
           "name": "Sliding Rail Kit",
           "values": [
-            "None",
-            "RKS-01",
-            "RKS-02"
+            "RKS-02",
+            "None"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "RKS-02"
+            },
+            {
+              "selectionId": 6,
+              "value": "None"
+            }
           ]
+        }
+      ],
+      "variants": [
+        {
+          "id": "3d024eec-d527-4456-b986-e579da8b23a8",
+          "price": "SGD 4,229.00",
+          "priceCents": 422900,
+          "selections": {
+            "Sliding Rail Kit": "RKS-02"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "2122adb0-e72f-45a2-b575-154d375f05e6",
+          "price": "SGD 4,050.00",
+          "priceCents": 405000,
+          "selections": {
+            "Sliding Rail Kit": "None"
+          },
+          "stock": "in"
         }
       ]
     }
@@ -1314,7 +1881,7 @@ export const shopCatalogPages = [
       "stock": "out",
       "ribbon": "Recommended",
       "sale": true,
-      "quantity": false,
+      "quantity": true,
       "options": []
     },
     {
@@ -1363,7 +1930,7 @@ export const shopCatalogPages = [
       "stock": "out",
       "ribbon": "PROMOTION",
       "sale": true,
-      "quantity": false,
+      "quantity": true,
       "options": []
     },
     {
@@ -1407,12 +1974,15 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
       ]
@@ -1440,12 +2010,15 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
       ]
@@ -1462,21 +2035,25 @@ export const shopCatalogPages = [
       "hoverImage": "/assets/vendor/file-ccac2c41946d.jpg",
       "productHref": "/product-page/charging-tablet-trolley-cart",
       "stock": "in",
-      "sale": true,
+      "sale": false,
       "quantity": true,
       "options": [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Sliding Tray for Equipment Rack -",
@@ -1496,15 +2073,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Tough Server Rack Fan Tray with 4-Ventilation Fans",
@@ -1524,21 +2105,72 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         },
         {
           "name": "Dimension",
           "values": [
-            "1000mm",
             "600mm",
-            "800mm"
+            "800mm",
+            "1000mm"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 6,
+              "value": "600mm"
+            },
+            {
+              "selectionId": 8,
+              "value": "800mm"
+            },
+            {
+              "selectionId": 9,
+              "value": "1000mm"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "18570f05-4486-4607-9b6d-530ea9362efe",
+          "price": "SGD 249.00",
+          "priceCents": 24900,
+          "selections": {
+            "Color": "Black",
+            "Dimension": "600mm"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "7be54824-a944-4b89-ac73-65c57cf7a516",
+          "price": "SGD 269.00",
+          "priceCents": 26900,
+          "selections": {
+            "Color": "Black",
+            "Dimension": "800mm"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "e91f370c-4d95-48bb-a626-9d237d5535b4",
+          "price": "SGD 289.00",
+          "priceCents": 28900,
+          "selections": {
+            "Color": "Black",
+            "Dimension": "1000mm"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -1560,15 +2192,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "M6 Screw with washer & Cage Nuts",
@@ -1588,15 +2224,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Keyboard Tray for Equipment Rack",
@@ -1616,15 +2256,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Fixed Tray for Size 600(D)mm Double Section Wall Mount",
@@ -1644,15 +2288,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Fixed Tray for Equipment Rack for Wall Mount",
@@ -1672,15 +2320,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Fixed Tray for Equipment Rack (600mm)",
@@ -1700,15 +2352,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Cat6A 24 UTP Port Patch Panel for Cat6 Patch Cord",
@@ -1730,15 +2386,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Cat.5e UTP 24 Port Patch Panel for Cat.5e Patch Cord",
@@ -1758,15 +2418,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Cat.5e FTP 24 Port Patch Panel for Cat.5e Patch Cord",
@@ -1786,15 +2450,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Cat.5e 48 Port Patch Panel for Cat.5e Patch Cord",
@@ -1814,18 +2482,22 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
-      "title": "19鈥?1U Brush Panel",
+      "title": "19” 1U Brush Panel",
       "slug": "19-1u-brush-panel",
       "price": "SGD 30.00",
       "comparePrice": "",
@@ -1842,15 +2514,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Stereo PC Headset.",
@@ -1871,9 +2547,18 @@ export const shopCatalogPages = [
           "name": "Color",
           "values": [
             "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Multimedia Mini Keyboard SilverBlack with USB Cable (BlackSilver)",
@@ -1895,11 +2580,20 @@ export const shopCatalogPages = [
           "name": "Color",
           "values": [
             "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Silver"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            },
+            {
+              "selectionId": 2,
+              "value": "Silver",
+              "color": "#ebebeb"
+            }
           ]
         }
       ]
@@ -1922,15 +2616,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     }
   ],
   [
@@ -1952,15 +2650,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Adjustable Bracket for LCD Monitor - 100mm x 100mm",
@@ -1980,15 +2682,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "4-digits Dual-Mechanism Computer Security Lock for Notebook",
@@ -2008,15 +2714,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "3D Scroll Optical Mouse 800dpi-Extendable USB Cable - Black or Silver",
@@ -2036,15 +2746,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "3D Scroll Optical Mouse 800dpi USB Cable - BlackSilver",
@@ -2065,14 +2779,24 @@ export const shopCatalogPages = [
           "name": "Color",
           "values": [
             "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Silver"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            },
+            {
+              "selectionId": 2,
+              "value": "Silver",
+              "color": "#ebebeb"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "3D Scroll Optical Mouse 800dpi USB Cable - Black",
@@ -2093,20 +2817,31 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "3D Scroll Optical Mouse 800dpi PS2 Cable - Black",
@@ -2127,20 +2862,31 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "2.4GHz Wireless Optical Mouse - Black or White",
@@ -2162,14 +2908,24 @@ export const shopCatalogPages = [
           "name": "Color",
           "values": [
             "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
             "white"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            },
+            {
+              "selectionId": 2,
+              "value": "white",
+              "color": "#fbfbfb"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Qrush 104Keys Keyboard with USB Cable",
@@ -2189,15 +2945,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Qrush-Computer/Notebook Number Lock-Black Cable 4-Digits",
@@ -2217,15 +2977,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "USB KVM Switch Cable (Compatible for Aten switch CS-1708 & CS-1716) - 1.8meter",
@@ -2245,15 +3009,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Tough VGA(RGB) Cable (FM) or (MM) - 1.8 meter",
@@ -2273,15 +3041,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Tough USB3.0 to VGA Display Adapter",
@@ -2301,15 +3073,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
             "white"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "white",
+              "color": "#fbfbfb"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Tough USB3.0 to SATA Hard Drive Adapter",
@@ -2329,15 +3105,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Tough USB2.0 to IDE & SATA Adapter",
@@ -2357,18 +3137,22 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
-      "title": "Tough USB to TTL Serial Cable (3.3V) 3.5mm Audio Jack 鈥?1.8m",
+      "title": "Tough USB to TTL Serial Cable (3.3V) 3.5mm Audio Jack – 1.8m",
       "slug": "tough-usb-to-ttl-serial-cable-3-3v-3-5mm-audio-jack-1-8m",
       "price": "SGD 22.00",
       "comparePrice": "",
@@ -2385,15 +3169,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Tough USB to PS2 Converter",
@@ -2413,15 +3201,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Tough USB to PS/2 \"Y\" Cable (USB2.0/ 2x PS/2)",
@@ -2441,15 +3233,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
             "white"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "white",
+              "color": "#fbfbfb"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Tough USB to DB9(RS232) Adapter - 1.2 meter",
@@ -2469,15 +3265,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Tough USB 3.0 to SATA Adapter",
@@ -2497,15 +3297,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Blue"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Blue",
+              "color": "#7fbadf"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Tough USB 2.0 to VGA Port Adapter",
@@ -2525,18 +3329,22 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
             "white"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "white",
+              "color": "#fbfbfb"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
-      "title": "Tough UK 3pin to Figure 8 Power Cable鈥?.5meter",
+      "title": "Tough UK 3pin to Figure 8 Power Cable—1.5meter",
       "slug": "tough-uk-3pin-to-figure-8-power-cable-1-5meter",
       "price": "SGD 8.00",
       "comparePrice": "",
@@ -2553,18 +3361,22 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
-      "title": "Tough UK 3Pin L Power Cord 鈥?1.8meter",
+      "title": "Tough UK 3Pin L Power Cord – 1.8meter",
       "slug": "tough-uk-3pin-l-power-cord-1-8meter",
       "price": "SGD 12.00",
       "comparePrice": "",
@@ -2581,15 +3393,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Lightning cable to ethernet adapter suitable for ipad,iphone",
@@ -2613,15 +3429,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
             "white"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "white",
+              "color": "#fbfbfb"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     }
   ],
   [
@@ -2643,15 +3463,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
             "white"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "white",
+              "color": "#fbfbfb"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "KVM Switch Cables (Monitor MF, PS2 MM) or (Monitor & PS2 MF) - 1.8meter",
@@ -2671,15 +3495,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "IEC60320-C19 to IEC-60309(16A) Power Cable - 3meter",
@@ -2700,15 +3528,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "HDMI ( Male ) to VGA ( Female) Adapter",
@@ -2728,15 +3560,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "European Power Cord - IEC-320-C13 to SCHUKO CEE 7/7 - \"L\" Shaped -1.5meter",
@@ -2758,15 +3594,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "HDMI-HDMI V1.3 Cable - 1.8meter",
@@ -2786,15 +3626,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "DVI-D(24+1) Male to 2x DVI-D(24+1) Female Splitter Cable - 30cm",
@@ -2814,15 +3658,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "DVI-D to DVI-D Single Link(18+1) Cable M/M -1.5meter",
@@ -2842,15 +3690,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "DVI-A(12+5) to VGA Cable(F) -1.5meter",
@@ -2870,15 +3722,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Display Port to VGA Adapter",
@@ -2898,15 +3754,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Display Port to DVI-I Dual Link(24+5)Femal Adapter",
@@ -2926,15 +3786,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
             "white"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "white",
+              "color": "#fbfbfb"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Display Port to DVI Adapter",
@@ -2954,15 +3818,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Display Port Cable - 0.5meter",
@@ -2983,20 +3851,31 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Midnight"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Midnight",
+              "color": "#3d515d"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Display Port M to HDMI F cable",
@@ -3016,18 +3895,22 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
             "white"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "white",
+              "color": "#fbfbfb"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
-      "title": "Cat.7 FTP RJ45 Patch Cord - Straight Cable 鈥?Black",
+      "title": "Cat.7 FTP RJ45 Patch Cord - Straight Cable – Black",
       "slug": "cat-7-ftp-rj45-patch-cord-straight-cable-black",
       "price": "SGD 12.00",
       "comparePrice": "",
@@ -3045,15 +3928,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Cat.6A UTP RJ45 Patch Cord - Straight Cable - Blue",
@@ -3074,15 +3961,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Blue"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Blue",
+              "color": "#7fbadf"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Cat.6 UTP RJ45 Patch Cord - Straight Cable - Blue",
@@ -3103,18 +3994,22 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Blue"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Blue",
+              "color": "#7fbadf"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
-      "title": "C5 Cloverleaf to UK 3Pin Power Cord 鈥?1.8meter",
+      "title": "C5 Cloverleaf to UK 3Pin Power Cord – 1.8meter",
       "slug": "c5-cloverleaf-to-uk-3pin-power-cord-1-8meter",
       "price": "SGD 13.00",
       "comparePrice": "",
@@ -3133,15 +4028,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "C19-C20 UPS Extension Cable - 3meter",
@@ -3164,23 +4063,34 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Grey"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Grey",
+              "color": "#E7E5DD"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
-      "title": "C13-C14 copper Extension Power Cord  鈥?2meter,",
+      "title": "C13-C14 copper Extension Power Cord – 2meter,",
       "slug": "c13-c14-copper-extension-power-cord-2meter",
       "price": "SGD 22.00",
       "comparePrice": "",
@@ -3198,15 +4108,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "C13-C14 Extension Power Cord",
@@ -3227,15 +4141,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "C13-C20 Power Cord - 2meter",
@@ -3256,15 +4174,19 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Hydronic LCD Arm for Apple",
@@ -3285,20 +4207,31 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Grey"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Grey",
+              "color": "#E7E5DD"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Hydronic Laptop LCD Arm (Shorter)",
@@ -3319,20 +4252,31 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Grey"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Grey",
+              "color": "#E7E5DD"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     }
   ],
   [
@@ -3355,20 +4299,31 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Grey"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Grey",
+              "color": "#E7E5DD"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "TOUGH Hydronic Dual LCD Monitor Arm",
@@ -3392,20 +4347,31 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Grey"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Grey",
+              "color": "#E7E5DD"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Hydronic 4 Side-by-Side LCD Monitor Arm",
@@ -3426,20 +4392,31 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Grey"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Grey",
+              "color": "#E7E5DD"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Dual Hydronic LCD Arm for LCD and Notebook",
@@ -3460,20 +4437,31 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Grey"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Grey",
+              "color": "#E7E5DD"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "TOUGH Vertical LCD Stand",
@@ -3494,20 +4482,31 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Grey"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Grey",
+              "color": "#E7E5DD"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "TOUGH Triple Three LCD Stand",
@@ -3528,20 +4527,31 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Grey"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Grey",
+              "color": "#E7E5DD"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Tough Sextuple LCD Stand",
@@ -3562,20 +4572,31 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Grey"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Grey",
+              "color": "#E7E5DD"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Tough Hydronic Dual Side-by-Side LCD Monitor Arm",
@@ -3596,20 +4617,31 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Grey"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Grey",
+              "color": "#E7E5DD"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Tough Quad LCD Stand",
@@ -3630,20 +4662,31 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Grey"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Grey",
+              "color": "#E7E5DD"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Dual Vertical LCD Stand",
@@ -3664,20 +4707,31 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Grey"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Grey",
+              "color": "#e7e5dd"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Dual LCD Stand",
@@ -3698,20 +4752,31 @@ export const shopCatalogPages = [
           "name": "Material",
           "values": [
             "Aluminum"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Aluminum"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Grey"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "Grey",
+              "color": "#e7e5dd"
+            }
           ]
         }
-      ]
+      ],
+      "ribbon": ""
     },
     {
       "title": "Tough PDU 19inch 6port UK socket output A13",
@@ -3729,7 +4794,8 @@ export const shopCatalogPages = [
       "stock": "in",
       "sale": false,
       "quantity": true,
-      "options": []
+      "options": [],
+      "ribbon": ""
     },
     {
       "title": "Tough CX 42U, 600mm x 1000mm(D)--Equipment Rack",
@@ -3757,20 +4823,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "12729106-4be9-457f-82d5-f163a7258da0",
+          "price": "SGD 1,288.00",
+          "priceCents": 128800,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "57b2788e-3ebe-40dd-9b7d-3d325a93bd72",
+          "price": "SGD 1,338.00",
+          "priceCents": 133800,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -3799,20 +4901,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
-            "Perforated Door"
+            "Mesh"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 2,
+              "value": "Mesh"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "f3b7f8b9-64db-4755-addc-dc217589f37c",
+          "price": "SGD 1,099.00",
+          "priceCents": 109900,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "bef3664c-d85e-4b3d-acf7-149dc23b2623",
+          "price": "SGD 1,149.00",
+          "priceCents": 114900,
+          "selections": {
+            "Door": "Mesh",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -3842,20 +4980,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "0909b69f-9796-47ca-acf8-3c854973baf7",
+          "price": "SGD 999.00",
+          "priceCents": 99900,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "98a4ea12-4a8b-4136-85c8-8cd07842edc2",
+          "price": "SGD 1,049.00",
+          "priceCents": 104900,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -3885,20 +5059,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "d3bae2e6-50c0-4556-94e8-39cff2b6635c",
+          "price": "SGD 1,050.00",
+          "priceCents": 105000,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "eca86c06-12f9-4425-a86e-08e1373767a3",
+          "price": "SGD 1,100.00",
+          "priceCents": 110000,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -3927,20 +5137,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "d25c8620-0804-472e-9b99-8ead0c29cf72",
+          "price": "SGD 990.00",
+          "priceCents": 99000,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "8c62e5ec-9798-4a47-a403-7fccdd45e336",
+          "price": "SGD 1,040.00",
+          "priceCents": 104000,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -3970,20 +5216,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "bd2009fa-11ec-4595-a0b0-bc341a53111e",
+          "price": "SGD 930.00",
+          "priceCents": 93000,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "e6232769-7087-4202-82e5-ebfe63c70ad6",
+          "price": "SGD 980.00",
+          "priceCents": 98000,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4011,20 +5293,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "4eb4fcca-72cb-4fdf-9a15-2c57e31f78b9",
+          "price": "SGD 999.00",
+          "priceCents": 99900,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "f2c18a79-b4e7-4fe7-b648-ff51d3f6b4e0",
+          "price": "SGD 1,049.00",
+          "priceCents": 104900,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4052,20 +5370,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "5f35950b-1e50-47dc-8ed7-2bb317fb2688",
+          "price": "SGD 960.00",
+          "priceCents": 96000,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "3c981107-08e6-468b-8114-176853c90e7c",
+          "price": "SGD 1,010.00",
+          "priceCents": 101000,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4093,20 +5447,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "aecfb590-578a-468f-bc08-47203eada2f2",
+          "price": "SGD 899.00",
+          "priceCents": 89900,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "6d9c0f0a-ab30-4ec6-80e3-3f9b797f34f4",
+          "price": "SGD 949.00",
+          "priceCents": 94900,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4134,20 +5524,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "c47202a2-50c7-4c0a-9c4c-e16494bbbca6",
+          "price": "SGD 990.00",
+          "priceCents": 99000,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "7d525c85-9a24-4a5f-ac31-9b4be4c741b1",
+          "price": "SGD 1,040.00",
+          "priceCents": 104000,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4175,20 +5601,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "0ad72d38-e481-48e5-89d8-c74207468acf",
+          "price": "SGD 920.00",
+          "priceCents": 92000,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "fb8357d8-46b9-4fc4-83b9-f159827db196",
+          "price": "SGD 970.00",
+          "priceCents": 97000,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4217,20 +5679,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "534b2a9e-a95f-41ae-abec-ed063539ab31",
+          "price": "SGD 880.00",
+          "priceCents": 88000,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "598fc2ad-8369-4cb9-9097-6dc848e7d38b",
+          "price": "SGD 930.00",
+          "priceCents": 93000,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     }
@@ -4261,20 +5759,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "6a0c91f7-6c03-4da9-a882-083a0e31e43f",
+          "price": "SGD 880.00",
+          "priceCents": 88000,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "dc6c9e9b-b118-440c-99b7-64d5e02b466d",
+          "price": "SGD 930.00",
+          "priceCents": 93000,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4297,26 +5831,62 @@ export const shopCatalogPages = [
       "productHref": "/product-page/tough-cx-18u-600mm-x-800mm-d-equipment-rack",
       "stock": "out",
       "sale": false,
-      "quantity": false,
+      "quantity": true,
       "options": [
         {
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "5d6b2bc5-c0cc-4d1a-80a4-0934fefb7f4f",
+          "price": "SGD 825.00",
+          "priceCents": 82500,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "66d1ab57-4a23-47d1-a4de-6bf472e343df",
+          "price": "SGD 875.00",
+          "priceCents": 87500,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4339,26 +5909,62 @@ export const shopCatalogPages = [
       "productHref": "/product-page/tough-cx-21u-600mm-x-600mm-d-equipment-rack",
       "stock": "out",
       "sale": false,
-      "quantity": false,
+      "quantity": true,
       "options": [
         {
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "2cf3fcc0-1948-4a63-813a-45efa3ef8f72",
+          "price": "SGD 775.00",
+          "priceCents": 77500,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "74616ba2-93e0-4b33-b7d1-7846535407c0",
+          "price": "SGD 825.00",
+          "priceCents": 82500,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4385,20 +5991,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "6c74839d-738b-49fd-a0a9-fd964ee06964",
+          "price": "SGD 858.00",
+          "priceCents": 85800,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "ddb548f5-18c8-4dbb-88e6-a355d4182411",
+          "price": "SGD 908.00",
+          "priceCents": 90800,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4427,20 +6069,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "e401b6a9-9633-4caa-ae5c-429e210761b1",
+          "price": "SGD 808.00",
+          "priceCents": 80800,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "1cbf8263-a12d-40f7-987e-53fb6ee706f2",
+          "price": "SGD 858.00",
+          "priceCents": 85800,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4469,20 +6147,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
             "Perforated Door"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 4,
+              "value": "Perforated Door"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 3,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "4b9149eb-5027-4939-b587-cf4a5aadb11b",
+          "price": "SGD 758.00",
+          "priceCents": 75800,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "2710837c-bfe3-454b-8d67-cb89af3908ce",
+          "price": "SGD 808.00",
+          "priceCents": 80800,
+          "selections": {
+            "Door": "Perforated Door",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4505,21 +6219,57 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         },
         {
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
-            "Perforated Door"
+            "Mesh"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 5,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 6,
+              "value": "Mesh"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "3708306b-c95f-4d5a-bee0-c933fb557208",
+          "price": "SGD 600.00",
+          "priceCents": 60000,
+          "selections": {
+            "Color": "Black",
+            "Door": "Glass"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "b1ad1099-a67a-4600-b55d-3fa8c3f792b3",
+          "price": "SGD 630.00",
+          "priceCents": 63000,
+          "selections": {
+            "Color": "Black",
+            "Door": "Mesh"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4542,21 +6292,57 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         },
         {
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
-            "Perforated Door"
+            "Mesh"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 5,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 6,
+              "value": "Mesh"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "4395cdbf-eeda-4b7c-a8f0-b478fefddda6",
+          "price": "SGD 575.00",
+          "priceCents": 57500,
+          "selections": {
+            "Color": "Black",
+            "Door": "Glass"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "c515aec2-dd52-4178-b60b-eefea2108ec2",
+          "price": "SGD 605.00",
+          "priceCents": 60500,
+          "selections": {
+            "Color": "Black",
+            "Door": "Mesh"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4579,21 +6365,57 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         },
         {
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
-            "Perforated Door"
+            "Mesh"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 5,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 6,
+              "value": "Mesh"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "339591cc-748c-4e6e-a830-a14d975d1903",
+          "price": "SGD 510.00",
+          "priceCents": 51000,
+          "selections": {
+            "Color": "Black",
+            "Door": "Glass"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "5a49e324-b51f-4f79-b1c8-fbfd8443b5af",
+          "price": "SGD 540.00",
+          "priceCents": 54000,
+          "selections": {
+            "Color": "Black",
+            "Door": "Mesh"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4616,21 +6438,57 @@ export const shopCatalogPages = [
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
         },
         {
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
-            "Perforated Door"
+            "Mesh"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 5,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 6,
+              "value": "Mesh"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "15ae4ddf-64a9-43e7-b114-7f5a5f871db0",
+          "price": "SGD 400.00",
+          "priceCents": 40000,
+          "selections": {
+            "Color": "Black",
+            "Door": "Glass"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "9c82b92c-50a3-4918-ae53-df6e29928762",
+          "price": "SGD 430.00",
+          "priceCents": 43000,
+          "selections": {
+            "Color": "Black",
+            "Door": "Mesh"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4655,20 +6513,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
-            "Perforated Door"
+            "Mesh"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 3,
+              "value": "Mesh"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "e0fb0565-beb6-4c49-9b81-237a24b85669",
+          "price": "SGD 570.00",
+          "priceCents": 57000,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "8b722126-9a7a-4214-951e-26c6e9fdff21",
+          "price": "SGD 600.00",
+          "priceCents": 60000,
+          "selections": {
+            "Door": "Mesh",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4693,20 +6587,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
-            "Perforated Door"
+            "Mesh"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 3,
+              "value": "Mesh"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "49b0ec57-c173-4c3b-8fa6-43efccd72e94",
+          "price": "SGD 520.00",
+          "priceCents": 52000,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "32a071e9-7829-42c4-b4ac-7c0f408480c0",
+          "price": "SGD 550.00",
+          "priceCents": 55000,
+          "selections": {
+            "Door": "Mesh",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4731,20 +6661,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
-            "Perforated Door"
+            "Mesh"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 3,
+              "value": "Mesh"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "c8d8d291-a841-4e67-93da-e6a6de58ed82",
+          "price": "SGD 520.00",
+          "priceCents": 52000,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "46cad527-f35b-4db2-9fb4-010f3be0bb30",
+          "price": "SGD 550.00",
+          "priceCents": 55000,
+          "selections": {
+            "Door": "Mesh",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4769,20 +6735,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
-            "Perforated Door"
+            "Mesh"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 3,
+              "value": "Mesh"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "6fa81e83-881e-476b-8995-ee6f44ea0d96",
+          "price": "SGD 460.00",
+          "priceCents": 46000,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "085ecca5-51dd-4704-9337-f97c776afb21",
+          "price": "SGD 490.00",
+          "priceCents": 49000,
+          "selections": {
+            "Door": "Mesh",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4809,20 +6811,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
-            "Perforated Door"
+            "Mesh"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 3,
+              "value": "Mesh"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "c09e86f6-868f-45d6-8b2a-3ddb5f6c608d",
+          "price": "SGD 370.00",
+          "priceCents": 37000,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "19226cc0-3199-4a09-8ae4-b936f7554e2a",
+          "price": "SGD 400.00",
+          "priceCents": 40000,
+          "selections": {
+            "Door": "Mesh",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4849,20 +6887,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
-            "Perforated Door"
+            "Mesh"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 3,
+              "value": "Mesh"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "01d96184-b6ee-478a-805f-3c6f98bbd6f6",
+          "price": "SGD 430.00",
+          "priceCents": 43000,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "3811fd3e-4f81-4c29-9b72-5cf08b351035",
+          "price": "SGD 460.00",
+          "priceCents": 46000,
+          "selections": {
+            "Door": "Mesh",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4890,20 +6964,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
-            "Perforated Door"
+            "Mesh"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 3,
+              "value": "Mesh"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "0438347a-b4e6-4637-ae1c-32248ef692a5",
+          "price": "SGD 370.00",
+          "priceCents": 37000,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "7d6d7718-4ea9-43a8-b3ae-0426f96b0660",
+          "price": "SGD 400.00",
+          "priceCents": 40000,
+          "selections": {
+            "Door": "Mesh",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4931,20 +7041,56 @@ export const shopCatalogPages = [
           "name": "Door",
           "values": [
             "Glass",
-            "Mesh",
-            "Perforated Door"
+            "Mesh"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 1,
+              "value": "Glass"
+            },
+            {
+              "selectionId": 3,
+              "value": "Mesh"
+            }
           ]
         },
         {
           "name": "Color",
           "values": [
-            "Black",
-            "Blue",
-            "Grey",
-            "Midnight",
-            "Silver",
-            "white"
+            "Black"
+          ],
+          "type": "color",
+          "choices": [
+            {
+              "selectionId": 4,
+              "value": "Black",
+              "color": "#000000"
+            }
           ]
+        }
+      ],
+      "ribbon": "",
+      "variants": [
+        {
+          "id": "5aae6502-6b54-4653-96ea-c35b8e0cfb4c",
+          "price": "SGD 320.00",
+          "priceCents": 32000,
+          "selections": {
+            "Door": "Glass",
+            "Color": "Black"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "588cf38e-a995-436c-84d8-6b3b386dc083",
+          "price": "SGD 350.00",
+          "priceCents": 35000,
+          "selections": {
+            "Door": "Mesh",
+            "Color": "Black"
+          },
+          "stock": "in"
         }
       ]
     },
@@ -4994,10 +7140,40 @@ export const shopCatalogPages = [
         {
           "name": "Sliding Rail Kit",
           "values": [
-            "None",
-            "RKS-01",
-            "RKS-02"
+            "RKS-02",
+            "None"
+          ],
+          "type": "choice",
+          "choices": [
+            {
+              "selectionId": 2,
+              "value": "RKS-02"
+            },
+            {
+              "selectionId": 6,
+              "value": "None"
+            }
           ]
+        }
+      ],
+      "variants": [
+        {
+          "id": "bb5c72e2-1678-4b5b-88ab-68cde5289d85",
+          "price": "SGD 2,235.00",
+          "priceCents": 223500,
+          "selections": {
+            "Sliding Rail Kit": "RKS-02"
+          },
+          "stock": "in"
+        },
+        {
+          "id": "e669243c-b9d5-419e-b3fd-711c2c8c2003",
+          "price": "SGD 2,110.00",
+          "priceCents": 211000,
+          "selections": {
+            "Sliding Rail Kit": "None"
+          },
+          "stock": "in"
         }
       ]
     },

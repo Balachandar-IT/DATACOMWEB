@@ -37,6 +37,7 @@ function normalizeProduct(product: ApiProduct): ShopCatalogProduct {
     sale: Boolean(product.ribbon),
     quantity: true,
     options: Array.isArray(product.options) ? product.options : [],
+    variants: Array.isArray(product.variants) ? product.variants : [],
   };
 }
 

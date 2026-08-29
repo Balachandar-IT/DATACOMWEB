@@ -1,178 +1,227 @@
-import { CookieSettings } from "../cookie-settings";
-import { NavMoreMenu } from "../nav-more-menu";
-import { ProductSearch } from "../product-search";
-import { SiteFooter } from "../site-footer";
-import { SmartChat } from "../smart-chat";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getLiveCatalog } from "../live-products";
+import { absoluteUrl } from "../seo-utils";
+import { SimplePageShell } from "../simple-page-shell";
+import { wixMetadata } from "../wix-migration";
 
-const businessNavItems = [
-  ["Home", "/"],
-  ["Services", "/home/services"],
-  ["Shop", "/shop"],
-  ["Business IT Products", "/business-it-products-2"],
-  ["Promotion", "/promotion-1"],
-  ["Data Center Products", "/business-it-products-2-1"],
-  ["TOUGH Server Racks", "/s-projects-side-by-side"],
-  ["AI Workstations", "/ai-workstations"],
-  ["Explore", "/explore"],
-  ["Careers", "/careers"],
-  ["More", "#more"],
-];
+const businessPageDescription =
+  "Explore reliable business IT products in Singapore, including laptops, workstations, monitors, printers, UPS systems and essential office peripherals.";
+const migratedMetadata = wixMetadata("/business-it-products-2");
 
-const productCategories = [
+export const metadata: Metadata = {
+  ...migratedMetadata,
+  description: businessPageDescription,
+  openGraph: {
+    ...migratedMetadata.openGraph,
+    description: businessPageDescription,
+  },
+  twitter: {
+    ...migratedMetadata.twitter,
+    description: businessPageDescription,
+  },
+};
+
+const categoryCards = [
   {
-    image: "/assets/business-cat-laptops.png",
+    description: "Business-ready devices for everyday work.",
+    image: "/assets/wix-main-pages/31c2199696f1210e9c40.webp",
     title: "Laptops & Desktops",
-    text: "Business-ready devices for everyday work.",
   },
   {
-    image: "/assets/business-cat-workstations.png",
+    description: "High-performance systems for demanding tasks.",
+    image: "/assets/wix-main-pages/4d0e8484231a02756959.webp",
     title: "Workstations",
-    text: "High-performance systems for demanding tasks.",
   },
   {
-    image: "/assets/business-cat-monitors.png",
+    description: "Clear, efficient screens for daily productivity.",
+    image: "/assets/wix-main-pages/67c8e9ff2de8478f76fe.webp",
     title: "Monitors & Displays",
-    text: "Clear, efficient screens for daily productivity.",
   },
   {
-    image: "/assets/business-cat-printers.png",
+    description: "Reliable tools for document handling.",
+    image: "/assets/wix-main-pages/01c3531e9bf1a40e1642.webp",
     title: "Printers & Scanners",
-    text: "Reliable tools for document handling.",
   },
   {
-    image: "/assets/business-cat-ups.png",
+    description: "Power protection for critical equipment.",
+    image: "/assets/wix-main-pages/d7a3aff9c37aeeaeecee.webp",
     title: "UPS & Power Solutions",
-    text: "Power protection for critical equipment.",
   },
   {
-    image: "/assets/business-cat-accessories.png",
+    description: "Essential add-ons for work setups.",
+    image: "/assets/wix-main-pages/8cc6d65678922b47eaa7.webp",
     title: "Accessories & Peripherals",
-    text: "Essential add-ons for work setups.",
   },
-];
+] as const;
 
-const productItems = [
-  ["/assets/business-product-15u.png", "15U Wall Mount Cabinet", "450mm"],
-  ["/assets/business-product-12u-600.png", "12U Wall Mount Cabinet", "600mm"],
-  ["/assets/business-product-12u-450.png", "12U Wall Mount Cabinet", "450mm"],
-  ["/assets/business-product-9u-450.png", "9U Wall Mount Cabinet", "450mm"],
-  ["/assets/business-product-9u-600.png", "9U Wall Mount Cabinet", "600mm"],
-  ["/assets/business-product-6u.png", "6U Wall Mount Cabinet", "600mm"],
-];
+const businessUses = [
+  "Office and corporate environments",
+  "SMEs and growing businesses",
+  "Shared and co-working spaces",
+  "Remote and hybrid work setups",
+] as const;
 
-export default function BusinessItProductsPage() {
+export default async function BusinessItProductsPage() {
+  const liveProducts = await getLiveCatalog();
+  const featuredProducts = liveProducts.slice(0, 8);
+  const collectionSchema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    description: businessPageDescription,
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: featuredProducts.map((product, index) => ({
+        "@type": "ListItem",
+        name: product.title,
+        position: index + 1,
+        url: absoluteUrl(product.productHref),
+      })),
+    },
+    name: "Business IT Products | Datacom",
+    url: absoluteUrl("/business-it-products-2"),
+  };
+
   return (
-    <main className="business-it-page">
-      <header className="services-header" aria-label="Datacom Enterprise header">
-        <a className="services-logo-link" href="/" aria-label="Datacom Enterprise home">
+    <SimplePageShell active="Business IT Products">
+      <main className="business-products-landing">
+        <script
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
+          type="application/ld+json"
+        />
+        <section className="business-products-hero" aria-labelledby="business-products-hero-title">
           <img
-            className="services-logo"
-            src="/assets/datacom-logo.png"
-            alt="Datacom Enterprise Pte Ltd"
+            alt="Modern office equipped with business IT hardware"
+            className="business-products-hero-image"
+            fetchPriority="high"
+            src="/assets/wix-main-pages/fc40468f09ef14454585.webp"
           />
-        </a>
-        <ProductSearch />
-      </header>
+          <div className="business-products-hero-overlay" />
+          <div className="business-products-hero-copy">
+            <h2 id="business-products-hero-title">
+              Essential IT Hardware for
+              <br />
+              Modern Businesses
+            </h2>
+            <p>
+              From everyday office devices to business-grade equipment, we provide reliable IT
+              products that keep teams productive and connected.
+            </p>
+          </div>
+        </section>
 
-      <nav className="services-nav" aria-label="Primary navigation">
-        <div className="services-nav-inner">
-          {businessNavItems.map(([item, href]) =>
-            item === "More" ? (
-              <NavMoreMenu linkClassName="services-nav-link" key={item} />
-            ) : (
-              <a
-                className={
-                  item === "Business IT Products"
-                    ? "services-nav-link active"
-                    : "services-nav-link"
-                }
-                href={href}
-                key={item}
-              >
-                {item}
-              </a>
-            ),
-          )}
-        </div>
-      </nav>
+        <section
+          className="business-products-about"
+          id="about-business-it-products"
+          aria-label="About Business IT Products"
+        >
+          <div className="business-products-about-copy">
+            <span className="business-products-pill">✦&nbsp; About Business IT Products</span>
+            <p className="business-products-about-text">
+              <span>
+                <strong>Business IT products</strong> are essential tools that support{" "}
+                <strong>daily operations, communication</strong>, and productivity in the
+                workplace.
+              </span>
+              <span>
+                From employee workstations to office peripherals and power solutions, our range of
+                business-grade IT equipment is selected to deliver reliability, performance, and
+                long-term value for modern business environments.
+              </span>
+            </p>
+          </div>
+          <div className="business-products-about-visual" aria-hidden="true">
+            <img
+              alt=""
+              className="business-products-about-artwork"
+              loading="lazy"
+              src="/assets/wix-main-pages/business-it-about-official.svg"
+            />
+          </div>
+        </section>
 
-      <section className="business-it-hero" aria-label="Business IT Products hero" />
+        <section className="business-products-categories" aria-labelledby="business-products-categories-title">
+          <span className="business-products-pill">✦&nbsp; Product Categories</span>
+          <h2 id="business-products-categories-title">Find What Your Business Needs</h2>
+          <div className="business-products-category-grid">
+            {categoryCards.map((category) => (
+              <article className="business-products-category-card" key={category.title}>
+                <img alt={category.title} loading="lazy" src={category.image} />
+                <h3>{category.title}</h3>
+                <p>{category.description}</p>
+                <Link href="/shop">Shop Now</Link>
+              </article>
+            ))}
+          </div>
+        </section>
 
-      <section className="business-about">
-        <div>
-          <span className="services-pill">About Business IT Products</span>
-          <p>
-            <strong>Business IT products</strong> are essential tools that support
-            <strong> daily operations, communication,</strong> and productivity in
-            the workplace.
-          </p>
-          <p>
-            From employee workstations to office peripherals and power solutions,
-            our range of business-grade IT equipment is selected to deliver
-            reliability, performance, and long-term value for modern business
-            environments.
-          </p>
-        </div>
-        <img src="/assets/business-about-illustration.png" alt="" />
-      </section>
+        <section className="business-products-operations" aria-labelledby="business-products-operations-title">
+          <div className="business-products-operations-copy">
+            <span className="business-products-pill">✦&nbsp; Business IT Solutions</span>
+            <h2 id="business-products-operations-title">Built for Everyday Business Operations</h2>
+            <p>
+              Our Business IT products are selected to support reliable, efficient, and scalable
+              workplace setups.
+            </p>
+            <strong>Key Uses:</strong>
+            <ul>
+              {businessUses.map((use) => (
+                <li key={use}>
+                  <span aria-hidden="true">✓</span>
+                  {use}
+                </li>
+              ))}
+            </ul>
+            <p>
+              Whether you are setting up a new office or upgrading existing equipment, we help you
+              choose the right products for your business needs.
+            </p>
+          </div>
+          <img
+            alt="Business team using reliable workplace technology"
+            className="business-products-operations-image"
+            loading="lazy"
+            src="/assets/wix-main-pages/8113d3b2790aac2243c1.webp"
+          />
+        </section>
 
-      <section className="business-categories" id="product-category">
-        <span className="services-pill">Product Categories</span>
-        <h2>Find What Your Business Needs</h2>
-        <div className="business-category-grid">
-          {productCategories.map((category) => (
-            <article key={category.title}>
-              <img src={category.image} alt="" />
-              <h3>{category.title}</h3>
-              <p>{category.text}</p>
-              <a href="#all-products">Shop Now</a>
-            </article>
-          ))}
-        </div>
-      </section>
+        <section className="business-products-all" aria-labelledby="business-products-all-title">
+          <span className="business-products-pill">✦&nbsp; Shop Business Technology</span>
+          <h2 id="business-products-all-title">All Products</h2>
+          <div className="business-products-grid">
+            {featuredProducts.map((product) => (
+              <Link className="business-products-card" href={product.productHref} key={product.slug}>
+                <span className="business-products-card-image">
+                  <img alt={product.title} loading="lazy" src={product.image} />
+                </span>
+                <strong>{product.title}</strong>
+                <span className="business-products-price">{product.price}</span>
+              </Link>
+            ))}
+          </div>
+          <Link className="business-products-view-all" href="/shop">
+            View All Products
+          </Link>
+        </section>
 
-      <section className="business-operations">
-        <div className="business-operations-copy">
-          <span className="services-pill">Business IT Solutions</span>
-          <h2>Built for Everyday<br />Business Operations</h2>
-          <p>
-            Our Business IT products are selected to support reliable, efficient,
-            and scalable workplace setups.
-          </p>
-          <h3>Key Uses:</h3>
-          <ul>
-            <li>Office and corporate environments</li>
-            <li>SMEs and growing businesses</li>
-            <li>Shared and co-working spaces</li>
-            <li>Remote and hybrid work setups</li>
-          </ul>
-          <p>
-            Whether you are setting up a new office or upgrading existing equipment,
-            we help you choose the right products for your business needs.
-          </p>
-        </div>
-        <img src="/assets/business-operations.png" alt="" />
-      </section>
-
-      <section className="business-products" id="all-products">
-        <h2>All Products</h2>
-        <div className="business-product-row">
-          {productItems.map(([image, title, size]) => (
-            <article key={`${title}-${size}`}>
-              <img src={image} alt="" />
-              <h3>{title}</h3>
-              <p>{size}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="services-cta-image" aria-label="Empower your business with trusted IT solutions" />
-
-      <SiteFooter />
-
-      <SmartChat servicePage />
-      <CookieSettings servicePage />
-    </main>
+        <section className="business-products-cta" aria-labelledby="business-products-cta-title">
+          <img
+            alt="Datacom technology professionals supporting a business"
+            className="business-products-cta-image"
+            loading="lazy"
+            src="/assets/wix-main-pages/887b30a980f92c203e5f.webp"
+          />
+          <div className="business-products-cta-overlay" />
+          <div className="business-products-cta-copy">
+            <h1 id="business-products-cta-title">Empower Your Business with Trusted IT Solutions</h1>
+            <p>
+              From installation to maintenance, our experts deliver reliable IT support tailored
+              to your business needs.
+            </p>
+            <Link href="/contact-10">Learn More</Link>
+          </div>
+        </section>
+      </main>
+    </SimplePageShell>
   );
 }

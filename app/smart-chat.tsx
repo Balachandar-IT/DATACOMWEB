@@ -16,6 +16,24 @@ type LiveChatMessage = {
   createdAt: string;
 };
 
+type LiveChatProfile = {
+  sessionId: string;
+  name: string;
+  email: string;
+  phone: string;
+  pagePath?: string | null;
+  createdAt: string;
+};
+
+type ContactForm = {
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+};
+
+const emptyContactForm: ContactForm = { name: "", email: "", phone: "", message: "" };
+
 const sessionKey = "datacom-session-id";
 
 function getSessionId() {
@@ -48,6 +66,11 @@ export function SmartChat({ servicePage = false }: { servicePage?: boolean }) {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [liveMessages, setLiveMessages] = useState<LiveChatMessage[]>([]);
+  const [liveProfile, setLiveProfile] = useState<LiveChatProfile | null>(null);
+  const [profileChecked, setProfileChecked] = useState(false);
+  const [contactForm, setContactForm] = useState<ContactForm>(emptyContactForm);
+  const [contactState, setContactState] = useState<"idle" | "submitting" | "error">("idle");
+  const [contactError, setContactError] = useState("");
   const [liveMessage, setLiveMessage] = useState("");
   const [liveState, setLiveState] = useState<"idle" | "sending" | "error">("idle");
   const lastOwnerMessageId = useRef(0);
@@ -63,11 +86,16 @@ export function SmartChat({ servicePage = false }: { servicePage?: boolean }) {
         const response = await fetch(`${getApiBase()}/live-chat/messages?sessionId=${encodeURIComponent(sessionId)}`, {
           cache: "no-store",
         });
-        if (!response.ok) return;
-        const payload = (await response.json()) as { messages?: LiveChatMessage[] };
+        if (!response.ok) {
+          if (mounted) setProfileChecked(true);
+          return;
+        }
+        const payload = (await response.json()) as { messages?: LiveChatMessage[]; profile?: LiveChatProfile | null };
         if (!mounted) return;
 
         const nextMessages = payload.messages || [];
+        setLiveProfile(payload.profile || null);
+        setProfileChecked(true);
         const newestOwnerMessage = nextMessages
           .filter((item) => item.author === "owner")
           .reduce((max, item) => Math.max(max, item.id), 0);
@@ -81,7 +109,10 @@ export function SmartChat({ servicePage = false }: { servicePage?: boolean }) {
         lastOwnerMessageId.current = Math.max(lastOwnerMessageId.current, newestOwnerMessage);
         firstLiveLoad.current = false;
       } catch {
-        if (mounted) firstLiveLoad.current = false;
+        if (mounted) {
+          firstLiveLoad.current = false;
+          setProfileChecked(true);
+        }
       }
     }
 
@@ -104,6 +135,60 @@ export function SmartChat({ servicePage = false }: { servicePage?: boolean }) {
     setIsTechShedOpen(true);
   };
   const closeTechShed = () => setIsTechShedOpen(false);
+
+  function updateContactField(field: keyof ContactForm, value: string) {
+    setContactForm((current) => ({ ...current, [field]: value }));
+    if (contactState === "error") {
+      setContactState("idle");
+      setContactError("");
+    }
+  }
+
+  async function submitContactDetails() {
+    const name = contactForm.name.trim();
+    const email = contactForm.email.trim();
+    const phone = contactForm.phone.trim();
+    const firstMessage = contactForm.message.trim();
+    if (!name || !email || !phone || !firstMessage) {
+      setContactState("error");
+      setContactError("Name, email, phone number, and message are required.");
+      return;
+    }
+
+    setContactState("submitting");
+    setContactError("");
+    try {
+      const response = await fetch(`${getApiBase()}/live-chat/profile`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          sessionId: getSessionId(),
+          name,
+          email,
+          phone,
+          message: firstMessage,
+          pagePath: currentPagePath(),
+        }),
+      });
+      const payload = (await response.json()) as {
+        profile?: LiveChatProfile;
+        message?: LiveChatMessage | null;
+        error?: string;
+      };
+      if (!response.ok || !payload.profile) throw new Error(payload.error || "Your details were not submitted");
+      setLiveProfile(payload.profile);
+      if (payload.message) {
+        setLiveMessages((current) => current.some((item) => item.id === payload.message?.id)
+          ? current
+          : [...current, payload.message as LiveChatMessage]);
+      }
+      setContactForm(emptyContactForm);
+      setContactState("idle");
+    } catch (error) {
+      setContactState("error");
+      setContactError(error instanceof Error ? error.message : "Your details were not submitted");
+    }
+  }
 
   async function sendLiveMessage() {
     const trimmed = liveMessage.trim();
@@ -237,43 +322,111 @@ export function SmartChat({ servicePage = false }: { servicePage?: boolean }) {
           {techShedTab === "chat" ? (
             <div className="techshed-body">
               <time>2:22 PM</time>
-              {liveMessages.length === 0 ? (
+              {!liveProfile ? (
                 <>
                   <article className="techshed-message">
                     <small>Datacom Enterprise Pte Ltd</small>
                     <p>Hi there! Welcome to the site. Let me know if you have any questions.</p>
                   </article>
                   <article className="techshed-message">
-                    <p>If our team is online, you can chat here directly. You can also use WhatsApp anytime.</p>
+                    <p>Please leave your details so we can contact you even if you are no longer on the site.</p>
                   </article>
+                  {profileChecked ? (
+                    <form
+                      className="techshed-form"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        submitContactDetails();
+                      }}
+                    >
+                      <label>
+                        <span>Name <em>*</em></span>
+                        <input
+                          type="text"
+                          autoComplete="name"
+                          value={contactForm.name}
+                          onChange={(event) => updateContactField("name", event.target.value)}
+                          required
+                          maxLength={180}
+                        />
+                      </label>
+                      <label>
+                        <span>Email <em>*</em></span>
+                        <input
+                          type="email"
+                          autoComplete="email"
+                          value={contactForm.email}
+                          onChange={(event) => updateContactField("email", event.target.value)}
+                          required
+                          maxLength={255}
+                        />
+                      </label>
+                      <label>
+                        <span>Phone <em>*</em></span>
+                        <input
+                          type="tel"
+                          inputMode="tel"
+                          autoComplete="tel"
+                          value={contactForm.phone}
+                          onChange={(event) => updateContactField("phone", event.target.value)}
+                          required
+                          minLength={7}
+                          maxLength={80}
+                        />
+                      </label>
+                      <label>
+                        <span>Message <em>*</em></span>
+                        <textarea
+                          value={contactForm.message}
+                          onChange={(event) => updateContactField("message", event.target.value)}
+                          required
+                          maxLength={2000}
+                        />
+                      </label>
+                      <button type="submit" disabled={contactState === "submitting"}>
+                        {contactState === "submitting" ? "Submitting..." : "Submit"}
+                      </button>
+                      {contactError ? <p className="techshed-error" role="alert">{contactError}</p> : null}
+                      <small className="techshed-privacy-note">Your details are used only to respond to this enquiry.</small>
+                    </form>
+                  ) : (
+                    <div className="techshed-profile-loading">Loading secure contact form...</div>
+                  )}
                 </>
-              ) : null}
-              {liveMessages.map((chat) => (
-                <article className={chat.author === "owner" ? "techshed-message" : "techshed-user-message"} key={chat.id}>
-                  {chat.author === "owner" ? <small>Datacom Enterprise Pte Ltd</small> : null}
-                  <p>{chat.body}</p>
-                  <small>{chatTime(chat.createdAt)}</small>
-                </article>
-              ))}
-              <form
-                className="techshed-live-form"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  sendLiveMessage();
-                }}
-              >
-                <input
-                  aria-label="Live chat message"
-                  placeholder="Type your message..."
-                  value={liveMessage}
-                  onChange={(event) => setLiveMessage(event.target.value)}
-                  disabled={liveState === "sending"}
-                />
-                <button type="submit" disabled={!liveMessage.trim() || liveState === "sending"}>
-                  {liveState === "sending" ? "..." : "Send"}
-                </button>
-              </form>
-              {liveState === "error" ? <p className="techshed-error">Message was not sent. Please try WhatsApp.</p> : null}
+              ) : (
+                <>
+                  <article className="techshed-profile-confirmed">
+                    <strong>Thanks, {liveProfile.name.split(/\s+/)[0]}!</strong>
+                    <span>Your contact details are saved. Our team can now reply here or by email.</span>
+                  </article>
+                  {liveMessages.map((chat) => (
+                    <article className={chat.author === "owner" ? "techshed-message" : "techshed-user-message"} key={chat.id}>
+                      {chat.author === "owner" ? <small>Datacom Enterprise Pte Ltd</small> : null}
+                      <p>{chat.body}</p>
+                      <small>{chatTime(chat.createdAt)}</small>
+                    </article>
+                  ))}
+                  <form
+                    className="techshed-live-form"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      sendLiveMessage();
+                    }}
+                  >
+                    <input
+                      aria-label="Live chat message"
+                      placeholder="Type your message..."
+                      value={liveMessage}
+                      onChange={(event) => setLiveMessage(event.target.value)}
+                      disabled={liveState === "sending"}
+                    />
+                    <button type="submit" disabled={!liveMessage.trim() || liveState === "sending"}>
+                      {liveState === "sending" ? "..." : "Send"}
+                    </button>
+                  </form>
+                  {liveState === "error" ? <p className="techshed-error">Message was not sent. Please try WhatsApp.</p> : null}
+                </>
+              )}
             </div>
           ) : (
             <div className="techshed-body whatsapp">

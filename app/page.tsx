@@ -7,6 +7,9 @@ import { NavMoreMenu } from "./nav-more-menu";
 import { ProductSearch } from "./product-search";
 import { SiteFooter } from "./site-footer";
 import { SmartChat } from "./smart-chat";
+import { wixMetadata } from "./wix-migration";
+
+export const metadata = wixMetadata("/");
 
 const navItems = [
   "Home",
@@ -361,11 +364,6 @@ export default function Home() {
             innovative solutions, and trusted services tailored to every
             business need.
           </p>
-          <div className="stats-row">
-            <strong>50<b className="stat-blue">K+</b><span>Businesses Support</span></strong>
-            <strong>168<b className="stat-blue">+</b><span>Reliable Products</span></strong>
-            <strong>6<b className="stat-blue">K+</b><span>Dedicated Specialists</span></strong>
-          </div>
         </div>
       </section>
 

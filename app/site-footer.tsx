@@ -1,7 +1,11 @@
+import { NewsletterSignup } from "./newsletter-signup";
+
 export function SiteFooter() {
   return (
     <footer className="footer">
       <div className="footer-inner">
+        <NewsletterSignup />
+
         <div className="footer-brand">
           <h2>Datacom Enterprise Pte Ltd</h2>
           <img
@@ -39,7 +43,9 @@ export function SiteFooter() {
           <h3>Policy</h3>
           <a href="/return-and-refund-policy">Return and Refund</a>
           <a href="/terms-and-conditions">Terms &amp; Conditions</a>
-          <a href="/privacy-policy">Privacy &amp; Policy</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="https://marketing.datacom-sg.com/sending-practices">Email Sending Practices</a>
+          <a href="https://marketing.datacom-sg.com/preferences">Manage Email Preferences / Unsubscribe</a>
           <div className="social-row" aria-label="Social links">
             <img
               src="/assets/social-icons-white.png"

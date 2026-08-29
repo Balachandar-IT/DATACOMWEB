@@ -3,6 +3,9 @@ import { NavMoreMenu } from "../nav-more-menu";
 import { ProductSearch } from "../product-search";
 import { SiteFooter } from "../site-footer";
 import { SmartChat } from "../smart-chat";
+import { wixMetadata } from "../wix-migration";
+
+export const metadata = wixMetadata("/promotion-1");
 
 const promotionNavItems = [
   ["Home", "/"],
@@ -20,7 +23,7 @@ const promotionNavItems = [
 
 export default function PromotionPage() {
   return (
-    <main className="promotion-page">
+    <main className="promotion-page simple-route-page">
       <header className="services-header" aria-label="Datacom Enterprise header">
         <a className="services-logo-link" href="/" aria-label="Datacom Enterprise home">
           <img
@@ -30,6 +33,24 @@ export default function PromotionPage() {
           />
         </a>
         <ProductSearch />
+        <details className="services-mobile-menu">
+          <summary aria-label="Open navigation menu">
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+          </summary>
+          <div className="services-mobile-menu-panel">
+            {promotionNavItems
+              .filter(([item]) => item !== "More")
+              .map(([item, href]) => (
+                <a className={item === "Promotion" ? "active" : ""} href={href} key={item}>
+                  {item}
+                </a>
+              ))}
+            <a href="/contact-10">Contact Us</a>
+            <a href="/product-category">Product category</a>
+          </div>
+        </details>
       </header>
 
       <nav className="services-nav" aria-label="Primary navigation">

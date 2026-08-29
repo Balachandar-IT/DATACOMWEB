@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { BackendStatus } from "./backend-status";
 import { getApiBase } from "./api-base";
+import { DashboardSeo } from "./dashboard-seo";
 import {
   DashboardLiveAnalytics,
   DashboardLiveHome,
@@ -35,15 +36,13 @@ type DashboardSection =
   | "security";
 
 const sections: Array<{ id: DashboardSection; label: string; detail: string; badge?: string }> = [
-  { id: "home", label: "Home", detail: "Site status and owner next steps" },
-  { id: "ai", label: "AI Agents", detail: "Brand content and AI visibility", badge: "NEW" },
-  { id: "orders", label: "Sales", detail: "Orders and checkout requests" },
+  { id: "home", label: "Home", detail: "Live website overview" },
+  { id: "inbox", label: "Inbox", detail: "Customer conversations" },
+  { id: "orders", label: "Sales", detail: "Real orders and checkout requests" },
   { id: "content", label: "Catalog", detail: "Products, pages, images" },
-  { id: "seo", label: "Marketing", detail: "Search, sitemap, AI visibility" },
-  { id: "migration", label: "SEO Migration", detail: "Wix URLs, redirects, keyword handover", badge: "NEW" },
-  { id: "inbox", label: "Inbox", detail: "Website messages and replies", badge: "50" },
-  { id: "analytics", label: "Analytics", detail: "Live users, devices, location" },
-  { id: "security", label: "Settings", detail: "Access, spam, audit logs" },
+  { id: "analytics", label: "Analytics", detail: "Live visitors, devices and location" },
+  { id: "seo", label: "SEO & Site Health", detail: "Search, performance and GEO checks" },
+  { id: "security", label: "Settings", detail: "Server, email and owner access" },
 ];
 
 const searchPerformanceCards = [
@@ -208,7 +207,7 @@ function EmailNotificationsPanel({
       ) : missing.length ? (
         <div className="owner-setup-list compact">
           {missing.map((item) => (
-            <span key={item}>Add Vercel env: {item}</span>
+            <span key={item}>Add server env: {item}</span>
           ))}
         </div>
       ) : (
@@ -233,15 +232,66 @@ function EmailNotificationsPanel({
   );
 }
 
-function HomeView({ onSelectSection }: { onSelectSection: (section: DashboardSection) => void }) {
+function RealtimeHomeView({ onOpenConversation }: { onOpenConversation: (sessionId: string) => void }) {
+  const emailStatus = useEmailNotificationStatus();
+
+  return (
+    <section className="dashboard-section realtime-home">
+      <article className="owner-panel owner-welcome realtime-welcome">
+        <div>
+          <span className="owner-kicker">Live control centre</span>
+          <h2>Website activity right now</h2>
+          <p>Every number below comes from the website API and PostgreSQL database.</p>
+        </div>
+        <span className="realtime-indicator"><i aria-hidden="true" /> Live</span>
+      </article>
+
+      <DashboardLiveHome onOpenConversation={onOpenConversation} />
+
+      <div className="dashboard-grid two realtime-connections">
+        <BackendStatus />
+        <article className="owner-panel">
+          <div className="owner-panel-heading">
+            <div>
+              <span className="owner-kicker">Email notifications</span>
+              <h3>Current connection</h3>
+            </div>
+            <span className={emailStatus.status?.connected ? "owner-status replied" : "owner-status open"}>
+              {emailStatus.state === "loading" ? "Checking" : emailStatus.status?.connected ? "Connected" : "Needs setup"}
+            </span>
+          </div>
+          {emailStatus.state === "ready" && emailStatus.status ? (
+            <div className="owner-list">
+              <div className="owner-list-row"><strong>Provider</strong><span>{emailStatus.status.provider}</span></div>
+              <div className="owner-list-row"><strong>Recipients</strong><span>{emailStatus.status.recipientCount || 0}</span></div>
+              <div className="owner-list-row"><strong>Sender</strong><span>{emailStatus.status.fromConfigured ? "Configured" : "Missing"}</span></div>
+            </div>
+          ) : emailStatus.state === "error" ? (
+            <div className="owner-empty">Email status could not be loaded from the server.</div>
+          ) : (
+            <div className="owner-empty">Checking the email service…</div>
+          )}
+        </article>
+      </div>
+    </section>
+  );
+}
+
+function HomeView({
+  onSelectSection,
+  onOpenConversation,
+}: {
+  onSelectSection: (section: DashboardSection) => void;
+  onOpenConversation: (sessionId: string) => void;
+}) {
   const emailStatus = useEmailNotificationStatus();
   const [activitySort, setActivitySort] = useState<"priority" | "date">("priority");
   const [brandPrompt, setBrandPrompt] = useState("");
   const [brandFormat, setBrandFormat] = useState(brandedContentFormats[0]);
   const [generatedBrandIdea, setGeneratedBrandIdea] = useState("");
   const setupItems = [
-    "Add EMAIL_FROM and one provider key in Vercel, then manage recipient emails in this dashboard",
-    "Set dashboard username, password, and auth secret in Vercel",
+    "Configure Gmail SMTP or another email provider on this server, then manage recipient emails in this dashboard",
+    "Keep the dashboard username, password, and auth secret configured on this server",
     "Connect payment provider for completed paid orders",
     "Connect Google Search Console API to import impressions, clicks, queries, and indexed URLs",
   ];
@@ -272,7 +322,7 @@ function HomeView({ onSelectSection }: { onSelectSection: (section: DashboardSec
         </div>
       </article>
 
-      <DashboardLiveHome />
+      <DashboardLiveHome onOpenConversation={onOpenConversation} />
 
       <article className="owner-panel activity-feed-panel">
         <div className="activity-feed-head">
@@ -734,8 +784,8 @@ function AiView() {
   );
 }
 
-function InboxView() {
-  return <DashboardLiveInbox />;
+function InboxView({ initialSessionId }: { initialSessionId?: string | null }) {
+  return <DashboardLiveInbox initialSessionId={initialSessionId} />;
 }
 
 function OrdersView() {
@@ -860,6 +910,7 @@ function normalizeDashboardProduct(product: Partial<DashboardProduct>): Dashboar
     sale: Boolean(product.ribbon),
     quantity: true,
     options: Array.isArray(product.options) ? product.options : [],
+    variants: Array.isArray(product.variants) ? product.variants : [],
     id: product.id,
     isVisible: product.isVisible ?? true,
     seoTitle: product.seoTitle || "",
@@ -892,17 +943,15 @@ async function fileToBase64(file: File) {
 }
 
 function ContentView() {
-  const [products, setProducts] = useState<DashboardProduct[]>(staticDashboardProducts);
+  const [products, setProducts] = useState<DashboardProduct[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [publishState, setPublishState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [uploadState, setUploadState] = useState<"idle" | "uploading" | "uploaded" | "error">("idle");
   const [message, setMessage] = useState("");
-  const [selectedSlug, setSelectedSlug] = useState(staticDashboardProducts[0]?.slug ?? "");
+  const [selectedSlug, setSelectedSlug] = useState("");
   const [mode, setMode] = useState<"edit" | "add">("edit");
   const selectedProduct = products.find((product) => product.slug === selectedSlug) ?? products[0];
-  const [draft, setDraft] = useState<ProductDraft>(() =>
-    selectedProduct ? draftFromProduct(selectedProduct) : blankProductDraft(),
-  );
+  const [draft, setDraft] = useState<ProductDraft>(() => blankProductDraft());
   const [saved, setSaved] = useState(false);
   const galleryPreview = draft.galleryImages
     .split("\n")
@@ -923,12 +972,17 @@ function ContentView() {
         if (!response.ok) throw new Error(`Products API returned ${response.status}`);
         const payload = await response.json() as { products?: Partial<DashboardProduct>[] };
         const apiProducts = (payload.products || []).map(normalizeDashboardProduct);
-        if (!mounted || !apiProducts.length) return;
+        if (!mounted) return;
         setProducts(apiProducts);
+        if (!apiProducts.length) {
+          setMode("add");
+          setDraft(blankProductDraft());
+          return;
+        }
         setSelectedSlug((current) => (apiProducts.some((product) => product.slug === current) ? current : apiProducts[0].slug));
         if (mode === "edit") setDraft(draftFromProduct(apiProducts[0]));
       } catch {
-        if (mounted) setMessage("Products API not connected yet. Showing current site catalog fallback.");
+        if (mounted) setMessage("Products could not be loaded from PostgreSQL. Check the server connection.");
       } finally {
         if (mounted) setLoadingProducts(false);
       }
@@ -981,6 +1035,10 @@ function ContentView() {
           seoTitle: draft.seoTitle,
           seoDescription: draft.seoDescription,
           options: parseOptionsForPayload(draft.options),
+          variants:
+            mode === "edit" && selectedProduct?.slug === draft.slug
+              ? selectedProduct.variants
+              : undefined,
         }),
       });
       if (!response.ok) throw new Error(`Save failed ${response.status}`);
@@ -1053,10 +1111,10 @@ function ContentView() {
         updateDraft("galleryImages", [...galleryLinesToArray(draft.galleryImages), payload.imageUrl].join("\n"));
       }
       setUploadState("uploaded");
-      setMessage("Image uploaded to GitHub. Vercel will publish the new file after the next deploy.");
+      setMessage("Image uploaded successfully and added to the product gallery.");
     } catch {
       setUploadState("error");
-      setMessage("Image upload failed. Add GITHUB_TOKEN, GITHUB_OWNER, GITHUB_REPO, and GITHUB_BRANCH in Vercel.");
+      setMessage("Image upload failed. Check the configured media storage and owner login.");
     } finally {
       event.target.value = "";
     }
@@ -1081,9 +1139,9 @@ function ContentView() {
   return (
     <section className="dashboard-section">
       <div className="dashboard-grid three">
-        <article className="owner-metric blue"><span>Total products</span><strong>{products.length}</strong><small>{loadingProducts ? "Loading database" : "Database/catalog"}</small></article>
-        <article className="owner-metric green"><span>Total stock</span><strong>{totalStock}</strong><small>Available quantity</small></article>
-        <article className={lowStockProducts.length ? "owner-metric red" : "owner-metric gray"}><span>Low stock</span><strong>{lowStockProducts.length}</strong><small>Less than 5 units</small></article>
+        <article className="owner-metric blue"><span>Total products</span><strong>{loadingProducts ? "…" : products.length}</strong><small>PostgreSQL catalog</small></article>
+        <article className="owner-metric green"><span>Total stock</span><strong>{loadingProducts ? "…" : totalStock}</strong><small>Available quantity</small></article>
+        <article className={lowStockProducts.length ? "owner-metric red" : "owner-metric gray"}><span>Low stock</span><strong>{loadingProducts ? "…" : lowStockProducts.length}</strong><small>Less than 5 units</small></article>
       </div>
       {message ? <p className={publishState === "error" || uploadState === "error" ? "owner-login-error" : "owner-success"}>{message}</p> : null}
       <div className="catalog-studio easy-catalog-studio">
@@ -1121,6 +1179,9 @@ function ContentView() {
                 </span>
               </button>
             ))}
+            {!loadingProducts && products.length === 0 ? (
+              <div className="owner-empty">No products are currently stored in PostgreSQL.</div>
+            ) : null}
           </div>
         </aside>
 
@@ -1197,7 +1258,7 @@ function ContentView() {
               </div>
               <p className="owner-note media-upload-note">
                 {uploadState === "uploading"
-                  ? "Uploading image to GitHub..."
+                  ? "Uploading image..."
                   : "Click + to add or change product images. Links are stored automatically."}
               </p>
             </article>
@@ -1293,12 +1354,6 @@ function ContentView() {
                 <span>SEO description</span>
                 <textarea value={draft.seoDescription} onChange={(event) => updateDraft("seoDescription", event.target.value)} />
               </label>
-              <div className="owner-check-grid compact">
-                <span>Create coupon</span>
-                <span>Promote product</span>
-                <span>Edit SEO settings</span>
-                <span>Product performance</span>
-              </div>
             </article>
           </div>
 
@@ -1308,62 +1363,85 @@ function ContentView() {
   );
 }
 
-function AnalyticsView() {
-  return <DashboardLiveAnalytics />;
+function AnalyticsView({ onOpenConversation }: { onOpenConversation: (sessionId: string) => void }) {
+  return <DashboardLiveAnalytics onOpenConversation={onOpenConversation} />;
 }
 
 function SecurityView() {
+  const emailStatus = useEmailNotificationStatus();
+
   return (
     <section className="dashboard-section">
-      <article className="owner-panel">
-        <div className="owner-panel-heading">
-          <div>
-            <span className="owner-kicker">Security</span>
-            <h3>Launch checklist</h3>
-          </div>
-        </div>
-        <div className="owner-list">
-          {securityChecks.map((check) => (
-            <div className="owner-list-row" key={check.label}>
-              <strong>{check.label}</strong>
-              <span>{check.status}</span>
+      <div className="dashboard-grid two">
+        <BackendStatus />
+        <article className="owner-panel">
+          <div className="owner-panel-heading">
+            <div>
+              <span className="owner-kicker">Owner access</span>
+              <h3>Dashboard session</h3>
             </div>
-          ))}
-        </div>
-      </article>
-      <article className="owner-panel">
-        <div className="owner-panel-heading">
-          <div>
-            <span className="owner-kicker">Backend required</span>
-            <h3>To make this production-secure</h3>
+            <span className="owner-status replied">Authenticated</span>
           </div>
-        </div>
-        <div className="owner-check-grid">
-          <span>Admin login with owner and staff roles</span>
-          <span>Encrypted database for leads, orders, and audit logs</span>
-          <span>Email provider for notifications and replies</span>
-          <span>Rate limiting and spam protection on public forms</span>
-          <span>Analytics event collection with privacy controls</span>
-          <span>Daily backup and export controls</span>
-        </div>
-      </article>
+          <div className="owner-list">
+            <div className="owner-list-row"><strong>Owner login</strong><span>Active</span></div>
+            <div className="owner-list-row"><strong>Session cookie</strong><span>Secure server session</span></div>
+            <div className="owner-list-row"><strong>Dashboard API</strong><span>Owner protected</span></div>
+          </div>
+        </article>
+      </div>
+      <EmailNotificationsPanel {...emailStatus} />
     </section>
   );
 }
 
 export function DashboardControl() {
   const [activeSection, setActiveSection] = useState<DashboardSection>("home");
+  const [selectedInboxSession, setSelectedInboxSession] = useState<string | null>(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const current = sections.find((section) => section.id === activeSection) ?? sections[0];
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setMobileNavOpen(false);
+    }
+    document.addEventListener("keydown", closeOnEscape);
+    document.body.classList.add("owner-nav-open");
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.body.classList.remove("owner-nav-open");
+    };
+  }, [mobileNavOpen]);
+
+  function openInboxConversation(sessionId?: string | null) {
+    setSelectedInboxSession(sessionId || null);
+    setActiveSection("inbox");
+    setMobileNavOpen(false);
+  }
+
+  function selectSection(section: DashboardSection) {
+    setActiveSection(section);
+    setMobileNavOpen(false);
+  }
 
   return (
     <main className="owner-dashboard">
-      <aside className="owner-sidebar" aria-label="Dashboard sections">
-        <Link className="owner-brand" href="/">
+      <button
+        type="button"
+        className={mobileNavOpen ? "owner-sidebar-scrim visible" : "owner-sidebar-scrim"}
+        aria-label="Close dashboard menu"
+        onClick={() => setMobileNavOpen(false)}
+      />
+      <aside className={mobileNavOpen ? "owner-sidebar open" : "owner-sidebar"} aria-label="Dashboard sections">
+        <div className="owner-sidebar-head">
+          <Link className="owner-brand" href="/" onClick={() => setMobileNavOpen(false)}>
           <img src="/assets/datacom-logo.png" alt="Datacom Enterprise Pte Ltd" />
           <span>Owner Control</span>
-        </Link>
-        <button type="button" className="owner-quick-actions" onClick={() => setActiveSection("home")}>
-          Quick Actions
+          </Link>
+          <button type="button" className="owner-sidebar-close" onClick={() => setMobileNavOpen(false)} aria-label="Close menu">×</button>
+        </div>
+        <button type="button" className="owner-quick-actions" onClick={() => selectSection("home")}>
+          Live overview
         </button>
         <nav>
           {sections.map((section) => (
@@ -1371,7 +1449,7 @@ export function DashboardControl() {
               type="button"
               className={section.id === activeSection ? "active" : ""}
               key={section.id}
-              onClick={() => setActiveSection(section.id)}
+              onClick={() => selectSection(section.id)}
             >
               <strong>
                 {section.label}
@@ -1384,33 +1462,40 @@ export function DashboardControl() {
       </aside>
       <section className="owner-main">
         <header className="owner-topbar">
-          <div>
-            <span className="owner-kicker">Datacom Enterprise Pte Ltd</span>
-            <h1>{current.label}</h1>
-            <p>{current.detail}</p>
+          <div className="owner-topbar-title">
+            <button
+              type="button"
+              className="owner-mobile-menu"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open dashboard menu"
+              aria-expanded={mobileNavOpen}
+            >
+              <span aria-hidden="true">☰</span>
+            </button>
+            <div>
+              <span className="owner-kicker">Datacom Enterprise Pte Ltd</span>
+              <h1>{current.label}</h1>
+              <p>{current.detail}</p>
+            </div>
           </div>
           <div className="owner-top-actions">
-            <label className="owner-dashboard-search">
-              <span className="sr-only">Search dashboard tools</span>
-              <input type="search" placeholder="Search for tools, apps, help and more..." />
-            </label>
-            <DashboardTopNotifications onOpenInbox={() => setActiveSection("inbox")} />
-            <a href="/shop">Open Site</a>
-            <button type="button">Owner Mode</button>
+            <DashboardTopNotifications
+              activeSection={activeSection}
+              onOpenInbox={() => openInboxConversation(null)}
+            />
+            <a href="/">Open Site</a>
             <form action="/dashboard-logout" method="post">
               <button type="submit">Logout</button>
             </form>
           </div>
         </header>
 
-        {activeSection === "home" ? <HomeView onSelectSection={setActiveSection} /> : null}
-        {activeSection === "ai" ? <AiView /> : null}
-        {activeSection === "seo" ? <SeoView /> : null}
-        {activeSection === "migration" ? <MigrationView /> : null}
-        {activeSection === "inbox" ? <InboxView /> : null}
+        {activeSection === "home" ? <RealtimeHomeView onOpenConversation={openInboxConversation} /> : null}
+        {activeSection === "inbox" ? <InboxView initialSessionId={selectedInboxSession} /> : null}
         {activeSection === "orders" ? <OrdersView /> : null}
         {activeSection === "content" ? <ContentView /> : null}
-        {activeSection === "analytics" ? <AnalyticsView /> : null}
+        {activeSection === "analytics" ? <AnalyticsView onOpenConversation={openInboxConversation} /> : null}
+        {activeSection === "seo" ? <DashboardSeo /> : null}
         {activeSection === "security" ? <SecurityView /> : null}
       </section>
     </main>

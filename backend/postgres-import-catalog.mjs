@@ -21,8 +21,17 @@ function extractCatalog(source) {
   return pages.flat();
 }
 
-function buildVariants(options) {
-  const usableOptions = options.filter((option) => option.values.length > 0);
+function buildVariants(product) {
+  if (Array.isArray(product.variants) && product.variants.length > 0) {
+    return product.variants.map((variant) => ({
+      key: product.options.map((option) => variant.selections?.[option.name]).filter(Boolean).join(" / "),
+      priceCents: Number(variant.priceCents) || centsFromPrice(variant.price),
+      stock: variant.stock === "out" ? "out" : "in",
+      values: variant.selections || {},
+    }));
+  }
+
+  const usableOptions = product.options.filter((option) => option.values.length > 0);
   if (usableOptions.length === 0) return [];
 
   return usableOptions.reduce((variants, option) => {
@@ -93,14 +102,21 @@ async function main() {
       await db.query("DELETE FROM product_options WHERE product_id = $1", [productId]);
       for (const [index, option] of product.options.entries()) {
         await db.query(
-          `INSERT INTO product_options (product_id, name, values_json, sort_order)
-           VALUES ($1, $2, $3::jsonb, $4)`,
-          [productId, option.name, JSON.stringify(option.values), index],
+          `INSERT INTO product_options (product_id, name, option_type, values_json, choices_json, sort_order)
+           VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6)`,
+          [
+            productId,
+            option.name,
+            option.type || "choice",
+            JSON.stringify(option.values),
+            JSON.stringify(option.choices || []),
+            index,
+          ],
         );
       }
 
       await db.query("DELETE FROM product_variants WHERE product_id = $1", [productId]);
-      for (const variant of buildVariants(product.options)) {
+      for (const variant of buildVariants(product)) {
         await db.query(
           `INSERT INTO product_variants (product_id, variant_key, option_values_json, price_cents, stock_status, stock_quantity)
            VALUES ($1, $2, $3::jsonb, $4, $5, $6)`,
@@ -108,9 +124,9 @@ async function main() {
             productId,
             variant.key,
             JSON.stringify(variant.values),
-            centsFromPrice(product.price),
-            product.stock === "out" ? "out" : "in",
-            product.stock === "out" ? 0 : 10,
+            variant.priceCents ?? centsFromPrice(product.price),
+            variant.stock ?? (product.stock === "out" ? "out" : "in"),
+            (variant.stock ?? product.stock) === "out" ? 0 : 10,
           ],
         );
       }

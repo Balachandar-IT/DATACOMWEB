@@ -2,6 +2,9 @@ import { ContactIcon } from "../contact-icon";
 import { ContactLeadForm } from "../contact-lead-form";
 import { ContactPageReset } from "../contact-page-reset";
 import { SimplePageShell } from "../simple-page-shell";
+import { wixMetadata } from "../wix-migration";
+
+export const metadata = wixMetadata("/contact-10");
 
 const contactDetails = [
   {
@@ -97,13 +100,23 @@ export default function ContactPage() {
             <p>(Excluding Public Holidays)</p>
           </div>
 
-          <iframe
-            className="contact-map"
-            title="Datacom Enterprise location map"
-            src="https://maps.google.com/maps?hl=en&q=Datacom%20Enterprise%20Pte%20Ltd%2C%20No.%2020%20Lorong%2021A%20Geylang%2C%20Singapore%20388430&z=14&iwloc=B&output=embed"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
+          <section className="contact-map contact-map-local" aria-label="Datacom Enterprise location">
+            <span className="contact-map-road contact-map-road-one" aria-hidden="true" />
+            <span className="contact-map-road contact-map-road-two" aria-hidden="true" />
+            <span className="contact-map-road contact-map-road-three" aria-hidden="true" />
+            <span className="contact-map-pin" aria-hidden="true"><b>D</b></span>
+            <div className="contact-map-card">
+              <strong>Datacom Enterprise Pte Ltd</strong>
+              <span>No. 20 Lorong 21A Geylang, Singapore 388430</span>
+              <a
+                href="https://maps.google.com/?q=Datacom+Enterprise+Pte+Ltd,+20+Lorong+21A+Geylang,+Singapore+388430"
+                rel="noreferrer"
+                target="_blank"
+              >
+                Open directions
+              </a>
+            </div>
+          </section>
         </div>
       </section>
 

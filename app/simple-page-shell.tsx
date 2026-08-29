@@ -36,6 +36,24 @@ export function SimplePageShell({ active, children, servicePage = false }: Simpl
           />
         </a>
         <ProductSearch />
+        <details className="services-mobile-menu">
+          <summary aria-label="Open navigation menu">
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+          </summary>
+          <div className="services-mobile-menu-panel">
+            {navItems
+              .filter(([item]) => item !== "More")
+              .map(([item, href]) => (
+                <a className={item === active ? "active" : ""} href={href} key={item}>
+                  {item}
+                </a>
+              ))}
+            <a href="/contact-10">Contact Us</a>
+            <a href="/product-category">Product category</a>
+          </div>
+        </details>
       </header>
 
       <nav className="services-nav" aria-label="Primary navigation">

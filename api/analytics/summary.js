@@ -1,4 +1,5 @@
 import { handleError, handleOptions, sendJson, withServerPostgres } from "../_helpers.js";
+import { requireAdmin } from "../_admin-auth.js";
 import { ensureLiveChatTables } from "../_live-chat.js";
 
 function mapEvent(event) {
@@ -32,6 +33,7 @@ async function attachReplies(db, leads) {
 
 export default async function handler(req, res) {
   if (handleOptions(req, res)) return;
+  if (!requireAdmin(req, res)) return;
   if (req.method !== "GET") return sendJson(res, 405, { error: "Method not allowed" });
 
   try {

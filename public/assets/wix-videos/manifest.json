@@ -1,0 +1,154 @@
+{
+  "generatedAt": "2026-08-26T00:50:22.754Z",
+  "preferredQuality": "720p",
+  "assetCount": 13,
+  "totalBytes": 520598305,
+  "assets": [
+    {
+      "videoId": "11062b_14ca44a138d942f78374f7751ac5942f",
+      "quality": "720p",
+      "bytes": 10556791,
+      "publicPath": "/assets/wix-videos/11062b_14ca44a138d942f78374f7751ac5942f.mp4",
+      "sourceUrl": "https://video.wixstatic.com/video/11062b_14ca44a138d942f78374f7751ac5942f/720p/mp4/file.mp4",
+      "pages": [
+        "/hp-products"
+      ]
+    },
+    {
+      "videoId": "11062b_193233ac68a84f4f881f6e5484cd3e84",
+      "quality": "720p",
+      "bytes": 4855959,
+      "publicPath": "/assets/wix-videos/11062b_193233ac68a84f4f881f6e5484cd3e84.mp4",
+      "sourceUrl": "https://video.wixstatic.com/video/11062b_193233ac68a84f4f881f6e5484cd3e84/720p/mp4/file.mp4",
+      "pages": [
+        "/all-products",
+        "/dell-products"
+      ]
+    },
+    {
+      "videoId": "11062b_4340bbcd93f14d92b07da0b006fc5f43",
+      "quality": "720p",
+      "bytes": 3091318,
+      "publicPath": "/assets/wix-videos/11062b_4340bbcd93f14d92b07da0b006fc5f43.mp4",
+      "sourceUrl": "https://video.wixstatic.com/video/11062b_4340bbcd93f14d92b07da0b006fc5f43/720p/mp4/file.mp4",
+      "pages": [
+        "/server-products",
+        "/synology-products"
+      ]
+    },
+    {
+      "videoId": "11062b_4402568a97474297baea6f7a1f16a2b2",
+      "quality": "720p",
+      "bytes": 2639597,
+      "publicPath": "/assets/wix-videos/11062b_4402568a97474297baea6f7a1f16a2b2.mp4",
+      "sourceUrl": "https://video.wixstatic.com/video/11062b_4402568a97474297baea6f7a1f16a2b2/720p/mp4/file.mp4",
+      "pages": [
+        "/all-products",
+        "/dell-products",
+        "/hp-products",
+        "/server-products",
+        "/synology-products"
+      ]
+    },
+    {
+      "videoId": "11062b_456cb078f5fb4deaa2845361aa665cf0",
+      "quality": "720p",
+      "bytes": 935837,
+      "publicPath": "/assets/wix-videos/11062b_456cb078f5fb4deaa2845361aa665cf0.mp4",
+      "sourceUrl": "https://video.wixstatic.com/video/11062b_456cb078f5fb4deaa2845361aa665cf0/720p/mp4/file.mp4",
+      "pages": [
+        "/all-products",
+        "/home",
+        "/hp-products",
+        "/promotion"
+      ]
+    },
+    {
+      "videoId": "11062b_4f14b356c1df4854968cf1cc94ca98c5",
+      "quality": "720p",
+      "bytes": 8834332,
+      "publicPath": "/assets/wix-videos/11062b_4f14b356c1df4854968cf1cc94ca98c5.mp4",
+      "sourceUrl": "https://video.wixstatic.com/video/11062b_4f14b356c1df4854968cf1cc94ca98c5/720p/mp4/file.mp4",
+      "pages": [
+        "/apc-products"
+      ]
+    },
+    {
+      "videoId": "11062b_7e61ffd6dbb040ee8b0e4dc604e8fd4e",
+      "quality": "720p",
+      "bytes": 2746449,
+      "publicPath": "/assets/wix-videos/11062b_7e61ffd6dbb040ee8b0e4dc604e8fd4e.mp4",
+      "sourceUrl": "https://video.wixstatic.com/video/11062b_7e61ffd6dbb040ee8b0e4dc604e8fd4e/720p/mp4/file.mp4",
+      "pages": [
+        "/all-products",
+        "/apple-products",
+        "/dell-products",
+        "/hp-products",
+        "/lenovo-products",
+        "/promotion",
+        "/server-products",
+        "/synology-products"
+      ]
+    },
+    {
+      "videoId": "11062b_8bf4030215d14116b9c5a097596078fd",
+      "quality": "720p",
+      "bytes": 22249249,
+      "publicPath": "/assets/wix-videos/11062b_8bf4030215d14116b9c5a097596078fd.mp4",
+      "sourceUrl": "https://video.wixstatic.com/video/11062b_8bf4030215d14116b9c5a097596078fd/720p/mp4/file.mp4",
+      "pages": [
+        "/ai-workstations"
+      ]
+    },
+    {
+      "videoId": "11062b_d9d09cb86801423cb90cb05dc02ca58f",
+      "quality": "720p",
+      "bytes": 1816690,
+      "publicPath": "/assets/wix-videos/11062b_d9d09cb86801423cb90cb05dc02ca58f.mp4",
+      "sourceUrl": "https://video.wixstatic.com/video/11062b_d9d09cb86801423cb90cb05dc02ca58f/720p/mp4/file.mp4",
+      "pages": [
+        "/all-products"
+      ]
+    },
+    {
+      "videoId": "11062b_fc39bc30d1b04fa48aa1a5bcefaafe7e",
+      "quality": "720p",
+      "bytes": 2663413,
+      "publicPath": "/assets/wix-videos/11062b_fc39bc30d1b04fa48aa1a5bcefaafe7e.mp4",
+      "sourceUrl": "https://video.wixstatic.com/video/11062b_fc39bc30d1b04fa48aa1a5bcefaafe7e/720p/mp4/file.mp4",
+      "pages": [
+        "/ai-workstations"
+      ]
+    },
+    {
+      "videoId": "11062b_fce4349362194db9a95427b6d511ebaf",
+      "quality": "720p",
+      "bytes": 4593706,
+      "publicPath": "/assets/wix-videos/11062b_fce4349362194db9a95427b6d511ebaf.mp4",
+      "sourceUrl": "https://video.wixstatic.com/video/11062b_fce4349362194db9a95427b6d511ebaf/720p/mp4/file.mp4",
+      "pages": [
+        "/all-products"
+      ]
+    },
+    {
+      "videoId": "ab07e4_c4fa2e775ba843febe06f15cb02cddf0",
+      "quality": "720p",
+      "bytes": 11818052,
+      "publicPath": "/assets/wix-videos/ab07e4_c4fa2e775ba843febe06f15cb02cddf0.mp4",
+      "sourceUrl": "https://video.wixstatic.com/video/ab07e4_c4fa2e775ba843febe06f15cb02cddf0/720p/mp4/file.mp4",
+      "pages": [
+        "/apc-products"
+      ]
+    },
+    {
+      "videoId": "ab07e4_a4d23106193e4106a738fad44174142f",
+      "quality": "720p",
+      "bytes": 443796912,
+      "publicPath": "/assets/wix-videos/ab07e4_a4d23106193e4106a738fad44174142f.mp4",
+      "sourceUrl": "https://video.wixstatic.com/video/ab07e4_a4d23106193e4106a738fad44174142f/720p/mp4/file.mp4",
+      "pages": [
+        "/home"
+      ]
+    }
+  ]
+}

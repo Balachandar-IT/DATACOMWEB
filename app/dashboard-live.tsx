@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getApiBase } from "./api-base";
+import { DashboardAnalytics } from "./dashboard-analytics";
 
 type CountRow = { label: string; count: number };
 type NotificationRow = { id: string; title: string; detail: string; createdAt: string; type: string };
@@ -56,6 +57,29 @@ type ActiveVisitorRow = {
   latest_chat_body?: string | null;
   latest_chat_at?: string | null;
   unread_chat_count?: number;
+  contact_name?: string | null;
+  contact_email?: string | null;
+  contact_phone?: string | null;
+};
+type LiveChatMessageRow = {
+  id: number;
+  session_id: string;
+  author: "owner" | "visitor";
+  body: string;
+  page_path: string | null;
+  created_at: string;
+};
+type LiveConversationRow = {
+  session_id: string;
+  name: string;
+  email: string;
+  phone: string;
+  lead_id: number | null;
+  page_path: string | null;
+  created_at: string;
+  last_activity: string;
+  unread_count: number;
+  messages: LiveChatMessageRow[];
 };
 type Summary = {
   activeNow: number;
@@ -67,6 +91,7 @@ type Summary = {
   topPages: CountRow[];
   recentEvents: EventRow[];
   leads: LeadRow[];
+  liveConversations: LiveConversationRow[];
   orders: OrderRow[];
   notifications: NotificationRow[];
 };
@@ -77,6 +102,7 @@ const emptySummary: Summary = {
   devices: [],
   eventsToday: 0,
   leads: [],
+  liveConversations: [],
   locations: [],
   notifications: [],
   orders: [],
@@ -165,6 +191,12 @@ function visitorCountry(visitor: ActiveVisitorRow) {
 function visitorLocationParts(visitor: ActiveVisitorRow) {
   const country = visitorCountry(visitor);
   const area = [visitor.city, visitor.region].filter((part) => part && part !== "Unknown").join(", ");
+  if (!area && country !== "Unknown") {
+    return {
+      area: country,
+      country: "Country",
+    };
+  }
   return {
     area: area || "Location unavailable",
     country,
@@ -205,46 +237,13 @@ function CountBar({ item, total }: { item: CountRow; total: number }) {
   );
 }
 
-function ActiveVisitorsPanel({ visitors }: { visitors: ActiveVisitorRow[] }) {
-  const [activeSession, setActiveSession] = useState<string | null>(null);
-  const [messageText, setMessageText] = useState("");
-  const [sendState, setSendState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const [sendMessageText, setSendMessageText] = useState("");
-
-  const selectedVisitor = visitors.find((visitor) => visitor.session_id === activeSession) || null;
-
-  async function sendVisitorMessage() {
-    if (!selectedVisitor || !messageText.trim()) return;
-    setSendState("sending");
-    setSendMessageText("");
-    try {
-      const response = await fetch(`${getApiBase()}/admin/live-chat`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          sessionId: selectedVisitor.session_id,
-          body: messageText,
-          pagePath: selectedVisitor.page_path || "/",
-        }),
-      });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Message was not sent");
-      setMessageText("");
-      setSendState("sent");
-      setSendMessageText("Message sent to the active visitor.");
-    } catch (error) {
-      setSendState("error");
-      setSendMessageText(error instanceof Error ? error.message : "Message was not sent");
-    }
-  }
-
-  function openComposer(visitor: ActiveVisitorRow) {
-    setActiveSession(visitor.session_id);
-    setSendState("idle");
-    setSendMessageText("");
-  }
-
+function ActiveVisitorsPanel({
+  visitors,
+  onOpenConversation,
+}: {
+  visitors: ActiveVisitorRow[];
+  onOpenConversation?: (sessionId: string) => void;
+}) {
   return (
     <article className="owner-panel">
       <div className="owner-panel-heading">
@@ -261,7 +260,10 @@ function ActiveVisitorsPanel({ visitors }: { visitors: ActiveVisitorRow[] }) {
           </div>
           {visitors.map((visitor) => (
             <div className="owner-table-row" key={visitor.session_id}>
-              <span>{shortSession(visitor.session_id)}</span>
+              <span className="visitor-contact-identity">
+                <strong>{visitor.contact_name || shortSession(visitor.session_id)}</strong>
+                {visitor.contact_email ? <small>{visitor.contact_email}</small> : null}
+              </span>
               <span>{visitor.device_type || "Unknown"}</span>
               <span className="visitor-location-block">
                 <strong>{visitorLocationParts(visitor).area}</strong>
@@ -280,36 +282,10 @@ function ActiveVisitorsPanel({ visitors }: { visitors: ActiveVisitorRow[] }) {
               </span>
               <span className="visitor-message-actions">
                 {visitor.unread_chat_count ? <em>{visitor.unread_chat_count}</em> : null}
-                <button type="button" onClick={() => openComposer(visitor)}>Message</button>
+                <button type="button" onClick={() => onOpenConversation?.(visitor.session_id)}>Message</button>
               </span>
             </div>
           ))}
-          {selectedVisitor ? (
-            <div className="visitor-message-composer">
-              <div>
-                <strong>Message Visitor {shortSession(selectedVisitor.session_id)}</strong>
-                <small>{selectedVisitor.page_path || "/"} - {visitorLocation(selectedVisitor)}</small>
-              </div>
-              <textarea
-                value={messageText}
-                onChange={(event) => setMessageText(event.target.value)}
-                placeholder="Type a live message for this visitor..."
-                disabled={sendState === "sending"}
-              />
-              <div>
-                <button
-                  type="button"
-                  className="owner-primary"
-                  onClick={sendVisitorMessage}
-                  disabled={!messageText.trim() || sendState === "sending"}
-                >
-                  {sendState === "sending" ? "Sending..." : "Send Live Message"}
-                </button>
-                <button type="button" className="owner-secondary" onClick={() => setActiveSession(null)}>Close</button>
-              </div>
-              {sendMessageText ? <p className={sendState === "error" ? "owner-error" : "owner-success"}>{sendMessageText}</p> : null}
-            </div>
-          ) : null}
         </div>
       ) : (
         <div className="owner-empty">No visitor was active in the last 5 minutes.</div>
@@ -325,12 +301,18 @@ function LoadingPanel({ label }: { label: string }) {
 function ErrorPanel() {
   return (
     <article className="owner-panel owner-empty">
-      Dashboard API is not connected. Check Vercel environment variables and Supabase connection.
+      Dashboard API is not connected. Check this server&apos;s environment variables and PostgreSQL connection.
     </article>
   );
 }
 
-export function DashboardTopNotifications({ onOpenInbox }: { onOpenInbox: () => void }) {
+export function DashboardTopNotifications({
+  onOpenInbox,
+  activeSection,
+}: {
+  onOpenInbox: () => void;
+  activeSection: string;
+}) {
   const { state, summary } = useDashboardSummary();
   const [openPanel, setOpenPanel] = useState<"messages" | "alerts" | null>(null);
   const [read, setRead] = useState(false);
@@ -338,13 +320,41 @@ export function DashboardTopNotifications({ onOpenInbox }: { onOpenInbox: () => 
   const [topMessageText, setTopMessageText] = useState("");
   const [topSendState, setTopSendState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [topSendMessage, setTopSendMessage] = useState("");
+  const notificationBarRef = useRef<HTMLDivElement>(null);
 
-  const unreadMessages = read ? 0 : summary.leads.filter((lead) => lead.status === "new" || lead.status === "open").length;
+  const inboxConversations = useMemo(
+    () => buildInboxConversations(summary.leads, summary.liveConversations, summary.activeVisitors),
+    [summary.activeVisitors, summary.leads, summary.liveConversations],
+  );
+  const unreadMessages = read ? 0 : inboxConversations.filter((conversation) => conversation.needsReply).length;
   const alertCount = read ? 0 : summary.notifications.length;
   const liveVisitors = summary.activeVisitors.slice(0, 4);
   const messageVisitor = liveVisitors.find((visitor) => visitor.session_id === messageVisitorId) || null;
-  const latestMessages = summary.leads.slice(0, 6);
+  const latestMessages = inboxConversations.slice(0, 6);
   const latestAlerts = summary.notifications.slice(0, 8);
+
+  useEffect(() => {
+    setOpenPanel(null);
+  }, [activeSection]);
+
+  useEffect(() => {
+    if (!openPanel) return;
+
+    function closeOnOutsideClick(event: PointerEvent) {
+      if (!notificationBarRef.current?.contains(event.target as Node)) setOpenPanel(null);
+    }
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpenPanel(null);
+    }
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [openPanel]);
 
   function goToInbox() {
     setOpenPanel(null);
@@ -385,12 +395,12 @@ export function DashboardTopNotifications({ onOpenInbox }: { onOpenInbox: () => 
   }
 
   return (
-    <div className="owner-notification-bar">
+    <div className="owner-notification-bar" ref={notificationBarRef}>
       <button
         type="button"
         className="owner-live-pill"
-        onClick={() => setOpenPanel(openPanel === "messages" ? null : "messages")}
-        aria-label="Open live visitor and inbox preview"
+        onClick={goToInbox}
+        aria-label="Open full customer inbox"
       >
         <span className="owner-avatar-stack" aria-hidden="true">
           <span />
@@ -399,9 +409,9 @@ export function DashboardTopNotifications({ onOpenInbox }: { onOpenInbox: () => 
       </button>
       <button
         type="button"
-        className={openPanel === "messages" ? "owner-icon-button active" : "owner-icon-button"}
-        onClick={() => setOpenPanel(openPanel === "messages" ? null : "messages")}
-        aria-label="Open messages"
+        className="owner-icon-button"
+        onClick={goToInbox}
+        aria-label="Open full customer inbox"
       >
         <span className="owner-message-glyph" aria-hidden="true" />
         {unreadMessages > 0 ? <em>{unreadMessages}</em> : null}
@@ -423,6 +433,15 @@ export function DashboardTopNotifications({ onOpenInbox }: { onOpenInbox: () => 
             <span>
               <button type="button" onClick={() => setRead(true)}>Mark All as Read</button>
               <button type="button" onClick={goToInbox}>Go to Inbox</button>
+              <button
+                type="button"
+                className="owner-popover-close"
+                onClick={() => setOpenPanel(null)}
+                aria-label="Close notification panel"
+                title="Close"
+              >
+                ×
+              </button>
             </span>
           </div>
 
@@ -433,12 +452,14 @@ export function DashboardTopNotifications({ onOpenInbox }: { onOpenInbox: () => 
                 liveVisitors.map((visitor) => (
                   <div className="owner-live-visitor-item" key={visitor.session_id}>
                     <button type="button" className="owner-popover-row live-chat-row" onClick={() => openTopComposer(visitor)}>
-                      <span className="owner-popover-avatar live">{avatarLabel(visitor.session_id)}</span>
+                      <span className="owner-popover-avatar live">{avatarLabel(visitor.contact_name || visitor.session_id)}</span>
                       <span>
-                        <strong>Visitor {shortSession(visitor.session_id)}</strong>
+                        <strong>{visitor.contact_name || `Visitor ${shortSession(visitor.session_id)}`}</strong>
                         <small>
                           On Page: {visitor.page_path || "/"}
                           <br />
+                          {visitor.contact_email ? <>{visitor.contact_email}<br /></> : null}
+                          {visitor.contact_phone ? <>{visitor.contact_phone}<br /></> : null}
                           {visitorLocationParts(visitor).area}
                           <br />
                           Country: {visitorLocationParts(visitor).country}
@@ -451,8 +472,12 @@ export function DashboardTopNotifications({ onOpenInbox }: { onOpenInbox: () => 
                     </button>
                     {messageVisitor?.session_id === visitor.session_id ? (
                       <div className="owner-popover-composer">
-                        <strong>Message Visitor {shortSession(messageVisitor.session_id)}</strong>
-                        <small>{messageVisitor.page_path || "/"} - {visitorLocation(messageVisitor)}</small>
+                        <strong>Message {messageVisitor.contact_name || `Visitor ${shortSession(messageVisitor.session_id)}`}</strong>
+                        <small>
+                          {[messageVisitor.contact_email, messageVisitor.contact_phone, messageVisitor.page_path || "/", visitorLocation(messageVisitor)]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </small>
                         <textarea
                           value={topMessageText}
                           onChange={(event) => setTopMessageText(event.target.value)}
@@ -481,14 +506,14 @@ export function DashboardTopNotifications({ onOpenInbox }: { onOpenInbox: () => 
 
               <div className="owner-popover-section-title">All Messages</div>
               {latestMessages.length ? (
-                latestMessages.map((lead) => (
-                  <button type="button" className="owner-popover-row" key={lead.id} onClick={goToInbox}>
-                    <span className="owner-popover-avatar">{avatarLabel(lead.name)}</span>
+                latestMessages.map((conversation) => (
+                  <button type="button" className="owner-popover-row" key={conversation.key} onClick={goToInbox}>
+                    <span className="owner-popover-avatar">{avatarLabel(conversation.name)}</span>
                     <span>
-                      <strong>{lead.name}</strong>
-                      <small>{lead.company || lead.email || "Contact Form"}</small>
+                      <strong>{conversation.name}</strong>
+                      <small>{conversation.company || conversation.email || "Contact Form"}</small>
                     </span>
-                    <em>{timeAgo(lead.created_at)}</em>
+                    <em>{timeAgo(conversation.lastActivity)}</em>
                   </button>
                 ))
               ) : (
@@ -520,7 +545,7 @@ export function DashboardTopNotifications({ onOpenInbox }: { onOpenInbox: () => 
   );
 }
 
-export function DashboardLiveHome() {
+export function DashboardLiveHome({ onOpenConversation }: { onOpenConversation?: (sessionId: string) => void }) {
   const { state, summary } = useDashboardSummary();
   if (state === "loading") return <LoadingPanel label="Live dashboard" />;
   if (state === "error") return <ErrorPanel />;
@@ -550,7 +575,7 @@ export function DashboardLiveHome() {
         </article>
       </div>
 
-      <ActiveVisitorsPanel visitors={summary.activeVisitors} />
+      <ActiveVisitorsPanel visitors={summary.activeVisitors} onOpenConversation={onOpenConversation} />
 
       <div className="dashboard-grid two">
         <article className="owner-panel">
@@ -606,39 +631,293 @@ export function DashboardLiveHome() {
   );
 }
 
-export function DashboardLiveInbox() {
+type InboxThreadMessage = {
+  id: string;
+  author: "customer" | "owner";
+  body: string;
+  createdAt: string;
+  source: string;
+};
+
+type InboxConversation = {
+  key: string;
+  name: string;
+  company: string | null;
+  email: string | null;
+  phone: string | null;
+  interest: string | null;
+  source: string;
+  leads: LeadRow[];
+  liveChats: LiveConversationRow[];
+  activeVisitors: ActiveVisitorRow[];
+  replyLead: LeadRow | null;
+  liveSessionId: string | null;
+  sessionIds: string[];
+  pagePath: string | null;
+  messages: InboxThreadMessage[];
+  lastActivity: string;
+  firstActivity: string;
+  needsReply: boolean;
+};
+
+function normalizedIdentity(value: string | null | undefined) {
+  return String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function leadIdentityKeys(lead: LeadRow) {
+  const email = normalizedIdentity(lead.email);
+  const phone = String(lead.phone || "").replace(/\D/g, "");
+  const name = normalizedIdentity(lead.name);
+  return [
+    email ? `email:${email}` : "",
+    phone.length >= 7 ? `phone:${phone}` : "",
+    name ? `name:${name}` : "",
+  ].filter(Boolean);
+}
+
+function contactIdentityKeys(contact: {
+  session_id: string;
+  name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+}) {
+  const email = normalizedIdentity(contact.email);
+  const phone = String(contact.phone || "").replace(/\D/g, "");
+  const name = normalizedIdentity(contact.name);
+  return [
+    contact.session_id ? `session:${contact.session_id}` : "",
+    email ? `email:${email}` : "",
+    phone.length >= 7 ? `phone:${phone}` : "",
+    name ? `name:${name}` : "",
+  ].filter(Boolean);
+}
+
+type InboxRecord =
+  | { kind: "lead"; lead: LeadRow }
+  | { kind: "live"; chat: LiveConversationRow }
+  | { kind: "active"; visitor: ActiveVisitorRow };
+
+function inboxRecordIdentityKeys(record: InboxRecord) {
+  if (record.kind === "lead") return leadIdentityKeys(record.lead);
+  if (record.kind === "live") return contactIdentityKeys(record.chat);
+  return contactIdentityKeys({
+    session_id: record.visitor.session_id,
+    name: record.visitor.contact_name,
+    email: record.visitor.contact_email,
+    phone: record.visitor.contact_phone,
+  });
+}
+
+function buildInboxConversations(
+  leads: LeadRow[],
+  liveConversations: LiveConversationRow[] = [],
+  activeVisitors: ActiveVisitorRow[] = [],
+): InboxConversation[] {
+  const records: InboxRecord[] = [
+    ...leads.map((lead) => ({ kind: "lead" as const, lead })),
+    ...liveConversations.map((chat) => ({ kind: "live" as const, chat })),
+    ...activeVisitors.map((visitor) => ({ kind: "active" as const, visitor })),
+  ];
+  if (!records.length) return [];
+  const parents = records.map((_, index) => index);
+  const seenIdentity = new Map<string, number>();
+  const find = (index: number): number => {
+    if (parents[index] !== index) parents[index] = find(parents[index]);
+    return parents[index];
+  };
+  const union = (left: number, right: number) => {
+    const leftRoot = find(left);
+    const rightRoot = find(right);
+    if (leftRoot !== rightRoot) parents[rightRoot] = leftRoot;
+  };
+
+  records.forEach((record, index) => {
+    for (const identity of inboxRecordIdentityKeys(record)) {
+      const existing = seenIdentity.get(identity);
+      if (existing !== undefined) union(index, existing);
+      seenIdentity.set(identity, index);
+    }
+  });
+
+  const groups = new Map<number, InboxRecord[]>();
+  records.forEach((record, index) => {
+    const root = find(index);
+    groups.set(root, [...(groups.get(root) || []), record]);
+  });
+
+  return Array.from(groups.values()).map((group) => {
+    const groupedLeads = group.filter((record): record is Extract<InboxRecord, { kind: "lead" }> => record.kind === "lead").map((record) => record.lead);
+    const groupedChats = group.filter((record): record is Extract<InboxRecord, { kind: "live" }> => record.kind === "live").map((record) => record.chat);
+    const groupedActive = group.filter((record): record is Extract<InboxRecord, { kind: "active" }> => record.kind === "active").map((record) => record.visitor);
+    const newestLeads = [...groupedLeads].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    const newestChats = [...groupedChats].sort((a, b) => new Date(b.last_activity || b.created_at).getTime() - new Date(a.last_activity || a.created_at).getTime());
+    const newestActive = [...groupedActive].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    const newestValue = (...values: Array<string | null | undefined>) => values.find((value) => String(value || "").trim()) || null;
+    const linkedLeadIds = new Set(groupedChats.map((chat) => Number(chat.lead_id)).filter(Boolean));
+    const liveSessionIds = new Set(groupedChats.map((chat) => chat.session_id));
+    const leadMessages: InboxThreadMessage[] = groupedLeads.flatMap((lead) => [
+      ...((lead.source === "live-chat" && linkedLeadIds.has(lead.id)) ? [] : [{
+        id: `lead-${lead.id}`,
+        author: "customer" as const,
+        body: lead.message,
+        createdAt: lead.created_at,
+        source: lead.source || "Website",
+      }]),
+      ...(lead.replies || []).map((reply) => ({
+        id: `reply-${reply.id}`,
+        author: "owner" as const,
+        body: reply.body,
+        createdAt: reply.created_at,
+        source: "Email",
+      })),
+    ]);
+    const liveMessages: InboxThreadMessage[] = groupedChats.flatMap((chat) => chat.messages.map((message) => ({
+      id: `live-${chat.session_id}-${message.id}`,
+      author: message.author === "owner" ? "owner" as const : "customer" as const,
+      body: message.body,
+      createdAt: message.created_at,
+      source: "Live chat",
+    })));
+    const activeOnlyMessages: InboxThreadMessage[] = groupedActive
+      .filter((visitor) => visitor.latest_chat_body && !liveSessionIds.has(visitor.session_id))
+      .map((visitor) => ({
+        id: `active-${visitor.session_id}-${visitor.latest_chat_at || visitor.created_at}`,
+        author: visitor.latest_chat_author === "owner" ? "owner" as const : "customer" as const,
+        body: visitor.latest_chat_body || "",
+        createdAt: visitor.latest_chat_at || visitor.created_at,
+        source: "Live chat",
+      }));
+    const messages = [...leadMessages, ...liveMessages, ...activeOnlyMessages]
+      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    const replyLead = newestLeads.find((lead) => Boolean(lead.email)) || newestLeads[0] || null;
+    const liveSessionId = newestChats[0]?.session_id || newestActive[0]?.session_id || null;
+    const lastMessage = messages[messages.length - 1];
+    const oldestMessage = messages[0];
+    const fallbackActivity = newestChats[0]?.last_activity || newestActive[0]?.created_at || newestLeads[0]?.created_at || new Date().toISOString();
+    const name = newestValue(newestChats[0]?.name, newestActive[0]?.contact_name, newestLeads[0]?.name) || (liveSessionId ? `Visitor ${shortSession(liveSessionId)}` : "Website visitor");
+    const email = newestValue(newestChats[0]?.email, newestActive[0]?.contact_email, newestLeads.find((lead) => lead.email)?.email);
+    const phone = newestValue(newestChats[0]?.phone, newestActive[0]?.contact_phone, newestLeads.find((lead) => lead.phone)?.phone);
+    const identityKey = email ? `email-${normalizedIdentity(email)}` : phone ? `phone-${String(phone).replace(/\D/g, "")}` : liveSessionId ? `session-${liveSessionId}` : `lead-${Math.min(...groupedLeads.map((lead) => lead.id))}`;
+
+    return {
+      key: `conversation-${identityKey}`,
+      name,
+      company: newestValue(...newestLeads.map((lead) => lead.company)),
+      email,
+      phone,
+      interest: newestValue(...newestLeads.map((lead) => lead.interest), groupedChats.length ? "Live website chat" : null),
+      source: groupedChats.length || groupedActive.length ? "Live chat" : newestValue(...newestLeads.map((lead) => lead.source)) || "Website",
+      leads: groupedLeads,
+      liveChats: groupedChats,
+      activeVisitors: groupedActive,
+      replyLead,
+      liveSessionId,
+      sessionIds: Array.from(new Set([...groupedChats.map((chat) => chat.session_id), ...groupedActive.map((visitor) => visitor.session_id)])),
+      pagePath: newestChats[0]?.page_path || newestActive[0]?.page_path || null,
+      messages,
+      lastActivity: lastMessage?.createdAt || fallbackActivity,
+      firstActivity: oldestMessage?.createdAt || groupedChats.at(-1)?.created_at || groupedLeads[0]?.created_at || fallbackActivity,
+      needsReply: Boolean(lastMessage && lastMessage.author !== "owner"),
+    };
+  }).sort((a, b) => new Date(b.lastActivity).getTime() - new Date(a.lastActivity).getTime());
+}
+
+function conversationDay(value: string) {
+  try {
+    return new Intl.DateTimeFormat("en-SG", { dateStyle: "medium" }).format(new Date(value));
+  } catch {
+    return value;
+  }
+}
+
+export function DashboardLiveInbox({ initialSessionId }: { initialSessionId?: string | null }) {
   const { state, summary } = useDashboardSummary();
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [mobileThreadOpen, setMobileThreadOpen] = useState(Boolean(initialSessionId));
+  const [searchQuery, setSearchQuery] = useState("");
+  const [conversationFilter, setConversationFilter] = useState<"all" | "open" | "replied">("all");
   const [replyBody, setReplyBody] = useState("");
   const [replyState, setReplyState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [replyMessage, setReplyMessage] = useState("");
-  const selectedLead = useMemo(
-    () => summary.leads.find((lead) => lead.id === (selectedId ?? summary.leads[0]?.id)),
-    [selectedId, summary.leads],
+  const replyFieldRef = useRef<HTMLTextAreaElement>(null);
+  const conversations = useMemo(
+    () => buildInboxConversations(summary.leads, summary.liveConversations, summary.activeVisitors),
+    [summary.activeVisitors, summary.leads, summary.liveConversations],
   );
+  const filteredConversations = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return conversations.filter((conversation) => {
+      const matchesFilter = conversationFilter === "all"
+        || (conversationFilter === "open" && conversation.needsReply)
+        || (conversationFilter === "replied" && !conversation.needsReply);
+      const matchesQuery = !query || [
+        conversation.name,
+        conversation.company,
+        conversation.email,
+        conversation.phone,
+        conversation.interest,
+        ...conversation.messages.map((message) => message.body),
+      ].some((value) => String(value || "").toLowerCase().includes(query));
+      return matchesFilter && matchesQuery;
+    });
+  }, [conversationFilter, conversations, searchQuery]);
+  const selectedConversation = useMemo(
+    () => filteredConversations.find((conversation) => conversation.key === selectedKey) ?? filteredConversations[0],
+    [filteredConversations, selectedKey],
+  );
+
+  useEffect(() => {
+    if (!initialSessionId) return;
+    const requestedConversation = conversations.find((conversation) => conversation.sessionIds.includes(initialSessionId));
+    if (!requestedConversation) return;
+    setConversationFilter("all");
+    setSearchQuery("");
+    setSelectedKey(requestedConversation.key);
+    setMobileThreadOpen(true);
+  }, [conversations, initialSessionId]);
 
   useEffect(() => {
     setReplyBody("");
     setReplyState("idle");
     setReplyMessage("");
-  }, [selectedLead?.id]);
+  }, [selectedConversation?.key]);
+
+  useEffect(() => {
+    if (!selectedConversation?.liveSessionId) return;
+    fetch(`${getApiBase()}/admin/live-chat`, {
+      method: "PATCH",
+      credentials: "include",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ sessionId: selectedConversation.liveSessionId }),
+    }).catch(() => undefined);
+  }, [selectedConversation?.key, selectedConversation?.liveSessionId]);
 
   async function sendReply() {
-    if (!selectedLead) return;
+    if (!selectedConversation) return;
     setReplyState("sending");
     setReplyMessage("");
     try {
-      const response = await fetch(`${getApiBase()}/admin/leads`, {
+      const isLiveChat = Boolean(selectedConversation.liveSessionId);
+      const response = await fetch(`${getApiBase()}${isLiveChat ? "/admin/live-chat" : "/admin/leads"}`, {
         method: "POST",
         credentials: "include",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ leadId: selectedLead.id, body: replyBody }),
+        body: JSON.stringify(isLiveChat ? {
+          sessionId: selectedConversation.liveSessionId,
+          body: replyBody,
+          pagePath: selectedConversation.pagePath || "/",
+        } : {
+          leadId: selectedConversation.replyLead?.id,
+          body: replyBody,
+        }),
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Reply was not sent");
       setReplyBody("");
       setReplyState("sent");
-      setReplyMessage("Reply sent and saved.");
+      setReplyMessage(isLiveChat
+        ? "Live chat reply sent and added to this conversation."
+        : "Email reply sent and added to this conversation.");
     } catch (error) {
       setReplyState("error");
       setReplyMessage(error instanceof Error ? error.message : "Reply was not sent");
@@ -649,91 +928,218 @@ export function DashboardLiveInbox() {
   if (state === "error") return <ErrorPanel />;
 
   return (
-    <section className="dashboard-section inbox-layout">
-      <aside className="owner-panel inbox-list" aria-label="Inbox conversations">
-        <div className="owner-panel-heading">
-          <div>
-            <span className="owner-kicker">Live inbox</span>
-            <h3>{summary.leads.length} conversations</h3>
-          </div>
+    <section className={mobileThreadOpen ? "inbox-workspace mobile-thread-open" : "inbox-workspace"} aria-label="Customer inbox">
+      <header className="inbox-workspace-toolbar">
+        <div>
+          <span className="owner-kicker">Customer support</span>
+          <h2>Inbox</h2>
+          <p>One continuous conversation per customer, including every previous message.</p>
         </div>
-        {summary.leads.length ? (
-          summary.leads.map((lead) => (
-            <button
-              type="button"
-              className={lead.id === selectedLead?.id ? "inbox-item active" : "inbox-item"}
-              key={lead.id}
-              onClick={() => setSelectedId(lead.id)}
-            >
-              <span>
-                <strong>{lead.name}</strong>
-                <small>{lead.company || lead.email || "Website enquiry"}</small>
-              </span>
-              <em>{lead.status}{lead.replies?.length ? ` · ${lead.replies.length}` : ""}</em>
-            </button>
-          ))
-        ) : (
-          <div className="owner-empty">No messages yet. Contact form submissions will save here.</div>
-        )}
-      </aside>
-      <article className="owner-panel inbox-reader">
-        {selectedLead ? (
-          <>
-            <div className="owner-panel-heading">
-              <div>
-                <span className="owner-kicker">{selectedLead.source || "Website"}</span>
-                <h3>{selectedLead.company || selectedLead.name}</h3>
-              </div>
-              <span className="owner-status new">{selectedLead.status}</span>
-            </div>
-            <dl className="lead-meta">
-              <div><dt>Name</dt><dd>{selectedLead.name}</dd></div>
-              <div><dt>Email</dt><dd>{selectedLead.email || "-"}</dd></div>
-              <div><dt>Phone</dt><dd>{selectedLead.phone || "-"}</dd></div>
-              <div><dt>Interested in</dt><dd>{selectedLead.interest || "-"}</dd></div>
-            </dl>
-            <div className="lead-message">
-              <strong>Message</strong>
-              <p>{selectedLead.message}</p>
-            </div>
-            {selectedLead.replies?.length ? (
-              <div className="lead-thread">
-                <strong>Replies sent from dashboard</strong>
-                {selectedLead.replies.map((reply) => (
-                  <div className="lead-reply" key={reply.id}>
-                    <p>{reply.body}</p>
-                    <small>Sent to {reply.sent_to_email || selectedLead.email} · {formatDate(reply.created_at)}</small>
-                  </div>
-                ))}
-              </div>
-            ) : null}
-            <label className="owner-field inbox-compose">
-              <span>Reply message</span>
-              <textarea
-                value={replyBody}
-                onChange={(event) => setReplyBody(event.target.value)}
-                placeholder={selectedLead.email ? "Type your reply to the customer..." : "Customer email is missing."}
-                disabled={!selectedLead.email || replyState === "sending"}
+        <button
+          type="button"
+          className="owner-primary inbox-new-message"
+          disabled={!selectedConversation?.liveSessionId && !selectedConversation?.email}
+          onClick={() => replyFieldRef.current?.focus()}
+        >
+          <span aria-hidden="true">＋</span> New message
+        </button>
+      </header>
+
+      <div className="inbox-workspace-grid">
+        <aside className="inbox-conversations" aria-label="Inbox conversations">
+          <div className="inbox-conversations-head">
+            <label className="inbox-conversation-select">
+              <span>All conversations</span>
+              <strong>{conversations.length}</strong>
+            </label>
+            <small className="inbox-merge-summary">
+              {summary.leads.length} enquiries and {summary.liveConversations.length} live chats grouped by customer
+            </small>
+            <label className="inbox-search">
+              <span aria-hidden="true">⌕</span>
+              <span className="sr-only">Search conversations</span>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search name, email or message"
               />
             </label>
-            <div className="owner-actions">
-              <button
-                type="button"
-                className="owner-primary"
-                onClick={sendReply}
-                disabled={!selectedLead.email || !replyBody.trim() || replyState === "sending"}
-              >
-                {replyState === "sending" ? "Sending..." : "Send Reply"}
-              </button>
-              {selectedLead.email ? <a href={`mailto:${selectedLead.email}`} className="owner-secondary">Open Email App</a> : null}
-              <span className="owner-secondary">{formatDate(selectedLead.created_at)}</span>
+            <div className="inbox-filter-row" aria-label="Filter conversations">
+              {(["all", "open", "replied"] as const).map((filter) => (
+                <button
+                  type="button"
+                  className={conversationFilter === filter ? "active" : ""}
+                  key={filter}
+                  onClick={() => setConversationFilter(filter)}
+                >
+                  {filter === "all" ? "All" : filter === "open" ? "Needs reply" : "Replied"}
+                </button>
+              ))}
             </div>
-            {replyMessage ? <div className={replyState === "sent" ? "owner-note" : "owner-error"}>{replyMessage}</div> : null}
-          </>
-        ) : (
-          <div className="owner-empty large">Select a customer message.</div>
-        )}
-      </article>
+          </div>
+
+          <div className="inbox-conversation-scroll">
+            {filteredConversations.length ? (
+              filteredConversations.map((conversation) => {
+                const latestMessage = conversation.messages[conversation.messages.length - 1];
+                return (
+                  <button
+                    type="button"
+                    className={conversation.key === selectedConversation?.key ? "inbox-conversation active" : "inbox-conversation"}
+                    key={conversation.key}
+                    onClick={() => {
+                      setSelectedKey(conversation.key);
+                      setMobileThreadOpen(true);
+                    }}
+                  >
+                    <span className="inbox-avatar" aria-hidden="true">{avatarLabel(conversation.name)}</span>
+                    <span className="inbox-conversation-copy">
+                      <span className="inbox-conversation-line">
+                        <strong>{conversation.name}</strong>
+                        <time dateTime={conversation.lastActivity}>{timeAgo(conversation.lastActivity)}</time>
+                      </span>
+                      <small>{latestMessage?.body || "Website enquiry"}</small>
+                      <em>
+                        <span className={conversation.needsReply ? "inbox-state-dot" : "inbox-state-dot replied"} aria-hidden="true" />
+                        {conversation.messages.length} messages · {conversation.liveSessionId ? "Live chat" : `${conversation.leads.length} ${conversation.leads.length === 1 ? "enquiry" : "enquiries"}`}
+                      </em>
+                    </span>
+                  </button>
+                );
+              })
+            ) : (
+              <div className="inbox-empty-search">
+                <strong>No conversations found</strong>
+                <span>Try a different search or filter.</span>
+              </div>
+            )}
+          </div>
+        </aside>
+
+        <article className="inbox-thread-panel">
+          {selectedConversation ? (
+            <>
+              <header className="inbox-thread-head">
+                <button
+                  type="button"
+                  className="inbox-mobile-back"
+                  onClick={() => setMobileThreadOpen(false)}
+                  aria-label="Back to conversations"
+                >
+                  ←
+                </button>
+                <div className="inbox-thread-person">
+                  <span className="inbox-avatar large" aria-hidden="true">{avatarLabel(selectedConversation.name)}</span>
+                  <div>
+                    <h3>{selectedConversation.name}</h3>
+                    <span>{selectedConversation.company || selectedConversation.email || "Website visitor"}</span>
+                  </div>
+                </div>
+                <div className="inbox-thread-actions">
+                  {selectedConversation.email ? <a href={`mailto:${selectedConversation.email}`} title="Open in email app" aria-label="Open in email app">✉</a> : null}
+                  <button type="button" title="Conversation history is saved" aria-label="Conversation history is saved">☆</button>
+                  <span className={selectedConversation.needsReply ? "owner-status open" : "owner-status replied"}>
+                    {selectedConversation.needsReply ? "Needs reply" : "Replied"}
+                  </span>
+                </div>
+              </header>
+
+              <div className="inbox-message-scroll">
+                {selectedConversation.messages.map((message, index) => {
+                  const previousMessage = selectedConversation.messages[index - 1];
+                  const showDay = !previousMessage || conversationDay(previousMessage.createdAt) !== conversationDay(message.createdAt);
+                  return (
+                    <div className="inbox-thread-entry" key={message.id}>
+                      {showDay ? <div className="inbox-day-divider"><span>{conversationDay(message.createdAt)}</span></div> : null}
+                      <div className={message.author === "owner" ? "inbox-message-row owner" : "inbox-message-row customer"}>
+                        {message.author === "customer" ? <span className="inbox-avatar small" aria-hidden="true">{avatarLabel(selectedConversation.name)}</span> : null}
+                        <div>
+                          <div className={message.author === "owner" ? "inbox-message-bubble owner" : "inbox-message-bubble customer"}>
+                            <p>{message.body}</p>
+                          </div>
+                          <small>
+                            {message.author === "owner" ? "Datacom team" : selectedConversation.name} · {formatDate(message.createdAt)} · {message.source}
+                          </small>
+                        </div>
+                        {message.author === "owner" ? <span className="inbox-avatar small owner" aria-hidden="true">DC</span> : null}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="inbox-reply-box">
+                <label>
+                  <span className="sr-only">Reply message</span>
+                  <textarea
+                    ref={replyFieldRef}
+                    value={replyBody}
+                    onChange={(event) => setReplyBody(event.target.value)}
+                    placeholder={selectedConversation.liveSessionId || selectedConversation.email ? "Type your message..." : "No reply channel is available."}
+                    disabled={(!selectedConversation.liveSessionId && !selectedConversation.email) || replyState === "sending"}
+                  />
+                </label>
+                <div className="inbox-reply-footer">
+                  <span>
+                    Message via <strong>{selectedConversation.liveSessionId ? "Live Chat" : selectedConversation.email || "unavailable"}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    className="owner-primary"
+                    onClick={sendReply}
+                    disabled={(!selectedConversation.liveSessionId && !selectedConversation.email) || !replyBody.trim() || replyState === "sending"}
+                  >
+                    {replyState === "sending" ? "Sending..." : "Send"}
+                  </button>
+                </div>
+                {replyMessage ? <div className={replyState === "sent" ? "owner-note" : "owner-error"} role="status">{replyMessage}</div> : null}
+              </div>
+            </>
+          ) : (
+            <div className="inbox-empty-thread">
+              <span aria-hidden="true">✉</span>
+              <strong>Select a conversation</strong>
+              <p>Choose a customer to see their complete message history.</p>
+            </div>
+          )}
+        </article>
+
+        <aside className="inbox-contact-panel" aria-label="Customer details">
+          {selectedConversation ? (
+            <>
+              <div className="inbox-contact-title">
+                <h3>Contact details</h3>
+                <span className={selectedConversation.needsReply ? "owner-status open" : "owner-status replied"}>
+                  {selectedConversation.needsReply ? "Needs reply" : "Replied"}
+                </span>
+              </div>
+              <div className="inbox-contact-profile">
+                <span className="inbox-avatar xlarge" aria-hidden="true">{avatarLabel(selectedConversation.name)}</span>
+                <strong>{selectedConversation.name}</strong>
+                <span>{selectedConversation.company || "Website customer"}</span>
+              </div>
+              <dl className="inbox-contact-list">
+                <div><dt>Email</dt><dd>{selectedConversation.email ? <a href={`mailto:${selectedConversation.email}`}>{selectedConversation.email}</a> : "Not provided"}</dd></div>
+                <div><dt>Phone</dt><dd>{selectedConversation.phone || "Not provided"}</dd></div>
+                <div><dt>Interested in</dt><dd>{selectedConversation.interest || "General enquiry"}</dd></div>
+                <div><dt>Latest source</dt><dd>{selectedConversation.source}</dd></div>
+                <div><dt>First contact</dt><dd>{formatDate(selectedConversation.firstActivity)}</dd></div>
+                <div><dt>Last activity</dt><dd>{formatDate(selectedConversation.lastActivity)}</dd></div>
+              </dl>
+              <div className="inbox-contact-summary">
+                <span>Conversation history</span>
+                <strong>{selectedConversation.messages.length} messages</strong>
+                <small>
+                  {selectedConversation.leads.length} enquiries and {selectedConversation.liveChats.length} live chat sessions merged into one customer thread.
+                </small>
+              </div>
+            </>
+          ) : (
+            <div className="inbox-empty-contact">Customer details will appear here.</div>
+          )}
+        </aside>
+      </div>
     </section>
   );
 }
@@ -761,7 +1167,7 @@ export function DashboardLiveOrders() {
           </div>
         </div>
         {summary.orders.length ? (
-          <div className="owner-table">
+          <div className="owner-table orders-table">
             <div className="owner-table-head">
               <span>Order</span><span>Date created</span><span>Customer</span><span>Payment</span><span>Status</span><span>Total</span>
             </div>
@@ -784,38 +1190,9 @@ export function DashboardLiveOrders() {
   );
 }
 
-export function DashboardLiveAnalytics() {
+export function DashboardLiveAnalytics({ onOpenConversation }: { onOpenConversation?: (sessionId: string) => void }) {
   const { state, summary } = useDashboardSummary();
   if (state === "loading") return <LoadingPanel label="Analytics" />;
   if (state === "error") return <ErrorPanel />;
-
-  const deviceTotal = summary.devices.reduce((sum, item) => sum + item.count, 0);
-  const locationTotal = summary.locations.reduce((sum, item) => sum + item.count, 0);
-  const pageTotal = summary.topPages.reduce((sum, item) => sum + item.count, 0);
-
-  return (
-    <section className="dashboard-section">
-      <div className="dashboard-grid four">
-        <article className="owner-metric green"><span>Active now</span><strong>{summary.activeNow}</strong><small>Last 5 minutes</small></article>
-        <article className="owner-metric blue"><span>Visitors today</span><strong>{summary.visitorsToday}</strong><small>Unique sessions</small></article>
-        <article className="owner-metric blue"><span>Events today</span><strong>{summary.eventsToday}</strong><small>Last 24 hours</small></article>
-        <article className="owner-metric green"><span>Leads</span><strong>{summary.leads.length}</strong><small>Recent enquiries</small></article>
-      </div>
-      <div className="dashboard-grid three">
-        <article className="owner-panel">
-          <div className="owner-panel-heading"><div><span className="owner-kicker">Devices</span><h3>Device split</h3></div></div>
-          {summary.devices.length ? summary.devices.map((item) => <CountBar item={item} total={deviceTotal} key={item.label} />) : <div className="owner-empty">No device data yet.</div>}
-        </article>
-        <article className="owner-panel">
-          <div className="owner-panel-heading"><div><span className="owner-kicker">Location</span><h3>Visitor geography</h3></div></div>
-          {summary.locations.length ? summary.locations.map((item) => <CountBar item={item} total={locationTotal} key={item.label} />) : <div className="owner-empty">No location data yet.</div>}
-        </article>
-        <article className="owner-panel">
-          <div className="owner-panel-heading"><div><span className="owner-kicker">Pages</span><h3>Top pages</h3></div></div>
-          {summary.topPages.length ? summary.topPages.map((item) => <CountBar item={item} total={pageTotal} key={item.label} />) : <div className="owner-empty">No page data yet.</div>}
-        </article>
-      </div>
-      <ActiveVisitorsPanel visitors={summary.activeVisitors} />
-    </section>
-  );
+  return <DashboardAnalytics activeNow={summary.activeNow} visitorsToday={summary.visitorsToday} realtimePanel={<ActiveVisitorsPanel visitors={summary.activeVisitors} onOpenConversation={onOpenConversation} />} />;
 }

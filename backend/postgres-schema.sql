@@ -59,9 +59,17 @@ CREATE TABLE IF NOT EXISTS product_options (
   id BIGSERIAL PRIMARY KEY,
   product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
   name VARCHAR(120) NOT NULL,
+  option_type VARCHAR(20) NOT NULL DEFAULT 'choice',
   values_json JSONB NOT NULL,
+  choices_json JSONB NOT NULL DEFAULT '[]'::jsonb,
   sort_order INTEGER NOT NULL DEFAULT 0
 );
+
+ALTER TABLE product_options
+  ADD COLUMN IF NOT EXISTS option_type VARCHAR(20) NOT NULL DEFAULT 'choice';
+
+ALTER TABLE product_options
+  ADD COLUMN IF NOT EXISTS choices_json JSONB NOT NULL DEFAULT '[]'::jsonb;
 
 CREATE INDEX IF NOT EXISTS product_options_product_id_index ON product_options (product_id);
 
@@ -173,6 +181,8 @@ CREATE TABLE IF NOT EXISTS analytics_events (
 CREATE INDEX IF NOT EXISTS analytics_events_event_name_index ON analytics_events (event_name);
 CREATE INDEX IF NOT EXISTS analytics_events_created_at_index ON analytics_events (created_at);
 CREATE INDEX IF NOT EXISTS analytics_events_page_path_index ON analytics_events (page_path);
+CREATE INDEX IF NOT EXISTS analytics_events_session_id_index ON analytics_events (session_id);
+CREATE INDEX IF NOT EXISTS analytics_events_metadata_index ON analytics_events USING GIN (metadata_json);
 
 CREATE TABLE IF NOT EXISTS visitor_messages (
   id BIGSERIAL PRIMARY KEY,
@@ -188,6 +198,19 @@ CREATE TABLE IF NOT EXISTS visitor_messages (
 CREATE INDEX IF NOT EXISTS visitor_messages_session_id_index ON visitor_messages (session_id);
 CREATE INDEX IF NOT EXISTS visitor_messages_created_at_index ON visitor_messages (created_at);
 CREATE INDEX IF NOT EXISTS visitor_messages_author_index ON visitor_messages (author);
+
+CREATE TABLE IF NOT EXISTS live_chat_contacts (
+  session_id VARCHAR(120) PRIMARY KEY,
+  name VARCHAR(180) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  phone VARCHAR(80) NOT NULL,
+  lead_id BIGINT REFERENCES leads(id) ON DELETE SET NULL,
+  page_path VARCHAR(500),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS live_chat_contacts_email_index ON live_chat_contacts (email);
 
 CREATE TABLE IF NOT EXISTS admin_activity (
   id BIGSERIAL PRIMARY KEY,

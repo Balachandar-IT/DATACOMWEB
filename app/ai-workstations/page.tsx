@@ -3,6 +3,9 @@ import { NavMoreMenu } from "../nav-more-menu";
 import { ProductSearch } from "../product-search";
 import { SiteFooter } from "../site-footer";
 import { SmartChat } from "../smart-chat";
+import { wixMetadata } from "../wix-migration";
+
+export const metadata = wixMetadata("/ai-workstations");
 
 const navItems = [
   ["Home", "/"],
@@ -235,7 +238,7 @@ export default function AiWorkstationsPage() {
           poster="/assets/vendor/11062b-fc39bc30d1b04fa48aa1a5bcefaafe7ef000-2de7c8f3cce1.avif"
         >
           <source
-            src="/assets/vendor/video/ai-workstation-bg.mp4"
+            src="/media/wix-video/11062b_fc39bc30d1b04fa48aa1a5bcefaafe7e"
             type="video/mp4"
           />
         </video>
@@ -452,13 +455,29 @@ export default function AiWorkstationsPage() {
       </section>
 
       <section className="ai-final-cta">
-        <h2>Ready to Build Your AI Infrastructure?</h2>
-        <p>
-          Share your requirements with our Singapore-based team. We will design
-          the right AI infrastructure - from a single workstation to a full GPU
-          cluster.
-        </p>
-        <a href="/contact-10">Get a Proposal</a>
+        <video
+          aria-hidden="true"
+          autoPlay
+          className="ai-final-cta-video"
+          loop
+          muted
+          playsInline
+          poster="/assets/promotion-ai-infrastructure-hq.png"
+        >
+          <source
+            src="/media/wix-video/11062b_8bf4030215d14116b9c5a097596078fd"
+            type="video/mp4"
+          />
+        </video>
+        <div className="ai-final-cta-content">
+          <h2>Ready to Build Your AI Infrastructure?</h2>
+          <p>
+            Share your requirements with our Singapore-based team. We will design
+            the right AI infrastructure - from a single workstation to a full GPU
+            cluster.
+          </p>
+          <a href="/contact-10">Get a Proposal</a>
+        </div>
       </section>
 
       <SiteFooter />

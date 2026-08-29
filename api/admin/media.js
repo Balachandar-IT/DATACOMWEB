@@ -1,14 +1,59 @@
 import { createHash } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { handleError, handleOptions, readJson, sendJson } from "../_helpers.js";
 import { requireAdmin } from "../_admin-auth.js";
 
-const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"]);
+const allowedTypes = new Map([
+  ["image/jpeg", "jpg"],
+  ["image/png", "png"],
+  ["image/webp", "webp"],
+  ["image/gif", "gif"],
+]);
 
-function cleanName(fileName = "upload") {
+function cleanBaseName(fileName = "upload") {
   const parts = String(fileName).toLowerCase().split(".");
-  const extension = parts.length > 1 ? parts.pop()?.replace(/[^a-z0-9]/g, "") : "png";
-  const base = parts.join(".").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "product-image";
-  return { base, extension: extension || "png" };
+  if (parts.length > 1) parts.pop();
+  return parts.join(".").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "product-image";
+}
+
+function validatedUpload({ contentType, dataBase64, fileName }) {
+  const extension = allowedTypes.get(contentType);
+  if (!extension) {
+    const error = new Error("Only JPEG, PNG, WebP, and GIF images are allowed");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const buffer = Buffer.from(dataBase64, "base64");
+  if (!buffer.length || buffer.length > 4 * 1024 * 1024) {
+    const error = new Error("Image must be smaller than 4MB");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const base = cleanBaseName(fileName);
+  const hash = createHash("sha256").update(buffer).digest("hex").slice(0, 12);
+  const storedName = `${base}-${hash}.${extension}`;
+  return { base, buffer, storedName };
+}
+
+function publicMediaUrl(storedName) {
+  const baseUrl = String(process.env.MEDIA_PUBLIC_URL || "/assets/uploads").replace(/\/+$/, "");
+  return `${baseUrl}/${storedName}`;
+}
+
+async function uploadToLocal(payload) {
+  const { buffer, storedName } = validatedUpload(payload);
+  const uploadDirectory = resolve(process.env.UPLOADS_DIR || "var/uploads");
+  await mkdir(uploadDirectory, { recursive: true });
+  await writeFile(resolve(uploadDirectory, storedName), buffer);
+
+  return {
+    imageUrl: publicMediaUrl(storedName),
+    storage: "local",
+    storedName,
+  };
 }
 
 async function uploadToGitHub({ contentType, dataBase64, fileName }) {
@@ -22,22 +67,8 @@ async function uploadToGitHub({ contentType, dataBase64, fileName }) {
     throw error;
   }
 
-  if (!allowedTypes.has(contentType)) {
-    const error = new Error("Only image files are allowed");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  const buffer = Buffer.from(dataBase64, "base64");
-  if (!buffer.length || buffer.length > 4 * 1024 * 1024) {
-    const error = new Error("Image must be smaller than 4MB");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  const { base, extension } = cleanName(fileName);
-  const hash = createHash("sha256").update(buffer).digest("hex").slice(0, 12);
-  const repoPath = `public/assets/uploads/${base}-${hash}.${extension}`;
+  const { buffer, storedName } = validatedUpload({ contentType, dataBase64, fileName });
+  const repoPath = `public/assets/uploads/${storedName}`;
   const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${repoPath}`;
 
   const response = await fetch(apiUrl, {
@@ -52,7 +83,7 @@ async function uploadToGitHub({ contentType, dataBase64, fileName }) {
     body: JSON.stringify({
       branch,
       content: buffer.toString("base64"),
-      message: `Upload product media ${base}-${hash}.${extension}`,
+      message: `Upload product media ${storedName}`,
     }),
   });
 
@@ -64,8 +95,9 @@ async function uploadToGitHub({ contentType, dataBase64, fileName }) {
   }
 
   return {
-    imageUrl: `/assets/uploads/${base}-${hash}.${extension}`,
+    imageUrl: `/assets/uploads/${storedName}`,
     repoPath,
+    storage: "github",
   };
 }
 
@@ -76,7 +108,8 @@ export default async function handler(req, res) {
 
   try {
     const payload = await readJson(req);
-    const result = await uploadToGitHub(payload);
+    const storage = String(process.env.MEDIA_STORAGE || "github").toLowerCase();
+    const result = storage === "local" ? await uploadToLocal(payload) : await uploadToGitHub(payload);
     sendJson(res, 201, result);
   } catch (error) {
     handleError(res, error);

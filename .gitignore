@@ -38,6 +38,7 @@ dev-server*.log
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -48,3 +49,12 @@ next-env.d.ts
 /.wrangler/
 /outputs/
 /work/
+/var/
+/.pm2-logs/
+/.tmp-seo-audit/
+/.pnpm-store/
+
+# Local browser profiles, screenshots, and visual QA output. These are not
+# website runtime assets and may contain machine-specific browsing data.
+/.codex-artifacts/
+/reports/

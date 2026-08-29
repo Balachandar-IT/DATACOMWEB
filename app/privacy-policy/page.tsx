@@ -1,4 +1,7 @@
 import { PolicyPage } from "../policy-page";
+import { wixMetadata } from "../wix-migration";
+
+export const metadata = wixMetadata("/privacy-policy");
 
 const sections = [
   {
@@ -29,7 +32,11 @@ const sections = [
     ],
   },
   {
-    title: "4. Sharing of Information",
+    title: "4. Marketing Email Consent and Suppression",
+    body: "We send product and marketing emails only to recipients who have explicitly requested them. Every marketing email includes an unsubscribe option. Unsubscribed, hard-bounced and complaint addresses are suppressed from future marketing communications. We do not use purchased, rented or scraped email lists.",
+  },
+  {
+    title: "5. Sharing of Information",
     body: "We do not sell, trade, or rent your personal information to third parties. Your information may only be shared when necessary to:",
     points: [
       "Provide services requested by you",
@@ -38,27 +45,27 @@ const sections = [
     ],
   },
   {
-    title: "5. Data Security",
+    title: "6. Data Security",
     body: "We take reasonable measures to protect your personal information from unauthorized access, misuse, or disclosure. However, no method of transmission over the internet is completely secure.",
   },
   {
-    title: "6. Cookies and Tracking Technologies",
+    title: "7. Cookies and Tracking Technologies",
     body: "Our website may use cookies or similar technologies to improve user experience, analyze website traffic, and understand how visitors use our website.",
   },
   {
-    title: "7. Third-Party Links",
+    title: "8. Third-Party Links",
     body: "Our website may contain links to third-party websites. We are not responsible for the privacy practices or content of those external sites.",
   },
   {
-    title: "8. Your Rights",
+    title: "9. Your Rights",
     body: "You may request access, correction, or deletion of your personal information by contacting us.",
   },
   {
-    title: "9. Changes to This Privacy Policy",
+    title: "10. Changes to This Privacy Policy",
     body: "We may update this Privacy Policy from time to time. Any changes will be posted on this page with the updated effective date.",
   },
   {
-    title: "10. Contact Us",
+    title: "11. Contact Us",
     body: "If you have any questions about this Privacy Policy or how your information is handled, please contact us through our website or provided contact details.",
   },
 ];

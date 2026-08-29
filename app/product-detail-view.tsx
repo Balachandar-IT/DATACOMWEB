@@ -10,21 +10,20 @@ import {
   getUnitPriceAmount,
 } from "./cart-utils";
 import { QuantityStepper } from "./quantity-stepper";
-
-type ProductOption = {
-  name: string;
-  values: string[];
-};
+import type { ShopCatalogOption, ShopCatalogVariant } from "./shop-catalog";
 
 type ProductDetailViewProps = {
   cartHref?: string;
+  descriptionHtml?: string;
   hasLaptopOptions?: boolean;
   image: string;
   images?: string[];
-  options?: ProductOption[];
+  infoSections?: Array<{ html: string; title: string }>;
+  options?: ShopCatalogOption[];
   price: string;
   stock?: "in" | "out";
   title: string;
+  variants?: ShopCatalogVariant[];
 };
 
 const laptopOptions = [
@@ -34,18 +33,21 @@ const laptopOptions = [
 
 export function ProductDetailView({
   cartHref = "/cart-page",
+  descriptionHtml = "",
   hasLaptopOptions = false,
   image,
   images,
+  infoSections = [],
   options,
   price,
   stock = "in",
   title,
+  variants = [],
 }: ProductDetailViewProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const galleryImages = Array.from(new Set([...(images ?? []), image].filter(Boolean)));
   const activeImage = galleryImages[activeIndex] ?? galleryImages[0] ?? image;
-  const productOptions =
+  const productOptions: ShopCatalogOption[] =
     options?.filter((option) => option.values.length) ?? (hasLaptopOptions ? laptopOptions : []);
   const [quantity, setQuantity] = useState(1);
   const [selections, setSelections] = useState<Record<string, string>>(() =>
@@ -69,6 +71,7 @@ export function ProductDetailView({
       slug,
       stock: "in",
       title,
+      variants,
     },
     selectedOptions,
   );
@@ -99,6 +102,9 @@ export function ProductDetailView({
 
         <div className="product-detail-grid">
           <div className={galleryImages.length > 1 ? "product-gallery" : "product-gallery no-thumbs"}>
+            {descriptionHtml ? (
+              <div className="product-original-summary" dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+            ) : null}
             {galleryImages.length > 1 ? (
               <div className="product-thumbs" aria-label="Product images">
                 {galleryImages.map((galleryImage, index) => (
@@ -129,7 +135,8 @@ export function ProductDetailView({
 
           <section className="product-info">
             <h1>{title}</h1>
-            <p className="product-detail-price">{price}</p>
+            <p aria-live="polite" className="product-detail-price">{totalPrice}</p>
+            {quantity > 1 ? <p className="product-unit-price">{formatSgdAmount(unitPrice)} each × {quantity}</p> : null}
             <p className="product-detail-tax">Excluding Sales Tax</p>
             {showAvailabilityNote ? (
               <div className="product-availability-note">
@@ -145,28 +152,40 @@ export function ProductDetailView({
               {productOptions.map((option) => (
                 <fieldset key={option.name}>
                   <legend>{option.name} *</legend>
-                  {option.values.map((value) => (
-                    <label className={option.name.toLowerCase() === "color" ? "product-color-option" : undefined} key={value}>
+                  {option.values.map((value) => {
+                    const choice = option.choices?.find((item) => item.value === value);
+                    const isColor = option.type === "color" || option.name.toLowerCase() === "color";
+                    return (
+                    <label className={isColor ? "product-color-option" : undefined} key={value}>
                       <input
                         checked={(selections[option.name] ?? getDefaultOptionValue(option)) === value}
                         name={option.name}
-                        onChange={() =>
+                        onChange={() => {
                           setSelections((currentSelections) => ({
                             ...currentSelections,
                             [option.name]: value,
-                          }))
-                        }
+                          }));
+                          if (choice?.image) {
+                            const nextIndex = galleryImages.indexOf(choice.image);
+                            if (nextIndex >= 0) setActiveIndex(nextIndex);
+                          }
+                        }}
                         type="radio"
                       />
-                      {option.name.toLowerCase() === "color" ? (
-                        <span className={`product-color-swatch ${getColorClassName(value)}`} title={value}>
+                      {isColor ? (
+                        <span
+                          className={`product-color-swatch ${getColorClassName(value)}`}
+                          style={choice?.color ? { backgroundColor: choice.color } : undefined}
+                          title={value}
+                        >
                           <span className="sr-only">{value}</span>
                         </span>
                       ) : (
                         <span>{value}</span>
                       )}
                     </label>
-                  ))}
+                    );
+                  })}
                 </fieldset>
               ))}
 
@@ -180,6 +199,17 @@ export function ProductDetailView({
             <a className="product-buy-now" href={buyNowHref}>Buy Now</a>
           </section>
         </div>
+
+        {infoSections.length ? (
+          <section className="product-original-info" id="product-info" aria-label={`${title} information`}>
+            {infoSections.map((section, index) => (
+              <details open={index === 0} key={`${section.title}-${index}`}>
+                <summary>{section.title}</summary>
+                <div dangerouslySetInnerHTML={{ __html: section.html }} />
+              </details>
+            ))}
+          </section>
+        ) : null}
       </section>
 
       <section className="cart-drawer" id="cart-added" aria-label="Cart">
@@ -195,7 +225,7 @@ export function ProductDetailView({
               <p>{formatSgdAmount(unitPrice)}</p>
               {productOptions.length ? (
                 <>
-                  {selectedOptions.slice(0, 2).map((option) => (
+                  {selectedOptions.map((option) => (
                     <p key={option.name}>
                       {option.name}: {option.value}
                     </p>

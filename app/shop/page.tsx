@@ -1,6 +1,9 @@
 import { ShopFilterableProducts } from "../shop-filterable-products";
 import { SimplePageShell } from "../simple-page-shell";
 import { getLiveCatalog, getLiveCatalogPages } from "../live-products";
+import { wixMetadata } from "../wix-migration";
+
+export const metadata = wixMetadata("/shop");
 
 type ShopPageProps = {
   searchParams?: {

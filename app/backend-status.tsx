@@ -61,7 +61,7 @@ export function BackendStatus() {
         <p className="owner-note">Checking {backendUrl}/health...</p>
       ) : (
         <p className="owner-note">
-          Backend is not connected yet. {status.message} Check Vercel environment variables and redeploy.
+          Backend is not connected yet. {status.message} Check this server&apos;s environment variables and restart the app.
         </p>
       )}
     </article>

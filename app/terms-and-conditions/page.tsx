@@ -1,4 +1,7 @@
 import { PolicyPage } from "../policy-page";
+import { wixMetadata } from "../wix-migration";
+
+export const metadata = wixMetadata("/terms-and-conditions");
 
 const sections = [
   {

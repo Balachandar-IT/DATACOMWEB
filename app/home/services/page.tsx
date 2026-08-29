@@ -3,6 +3,9 @@ import { NavMoreMenu } from "../../nav-more-menu";
 import { ProductSearch } from "../../product-search";
 import { SiteFooter } from "../../site-footer";
 import { SmartChat } from "../../smart-chat";
+import { wixMetadata } from "../../wix-migration";
+
+export const metadata = wixMetadata("/home/services");
 
 const servicesNavItems = [
   ["Home", "/"],

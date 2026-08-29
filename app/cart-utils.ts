@@ -18,12 +18,11 @@ export const formatSgdAmount = (amount: number) =>
   })}`;
 
 export const getDefaultOptionValue = (option: { name: string; values: string[] }) =>
-  option.name.toLowerCase() === "processor" ? option.values.at(-1) ?? "" : option.values[0] ?? "";
+  option.values[0] ?? "";
 
 export const getDefaultSelections = (product: ShopCatalogProduct) =>
   product.options
     .filter((option) => option.values.length)
-    .slice(0, 2)
     .map((option) => ({
       name: option.name,
       value: getDefaultOptionValue(option),
@@ -35,7 +34,6 @@ export const getCartSelectionsFromSearch = (
 ) =>
   product.options
     .filter((option) => option.values.length)
-    .slice(0, 2)
     .map((option) => ({
       name: option.name,
       value: searchParams?.[`option_${option.name}`] ?? getDefaultOptionValue(option),
@@ -49,11 +47,16 @@ export const getCartQuantityFromSearch = (quantity?: string) => {
 
 export const getUnitPriceAmount = (product: ShopCatalogProduct, selections: CartOptionSelection[]) => {
   const basePrice = parseSgdAmount(product.price);
-  const selectedStorage = selections.find((selection) => selection.name.toLowerCase() === "storage")?.value;
+  const selectedByName = new Map(
+    selections.map((selection) => [selection.name.trim().toLowerCase(), selection.value.trim().toLowerCase()]),
+  );
+  const variant = product.variants?.find((candidate) =>
+    Object.entries(candidate.selections).every(
+      ([name, value]) => selectedByName.get(name.trim().toLowerCase()) === value.trim().toLowerCase(),
+    ),
+  );
 
-  if (product.slug === "hp-elitebook-8-g1i-14-ai-pc" && selectedStorage === "1TB SSD") {
-    return 4409;
-  }
+  if (variant) return Number.isFinite(variant.priceCents) ? variant.priceCents / 100 : parseSgdAmount(variant.price);
 
   return basePrice;
 };

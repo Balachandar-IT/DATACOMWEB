@@ -1,4 +1,7 @@
 import { PolicyPage } from "../policy-page";
+import { wixMetadata } from "../wix-migration";
+
+export const metadata = wixMetadata("/return-and-refund-policy");
 
 const sections = [
   {

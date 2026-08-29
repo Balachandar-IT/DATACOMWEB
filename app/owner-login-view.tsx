@@ -17,7 +17,7 @@ export function OwnerLoginView({ invalid, returnTo = "/dashboard" }: OwnerLoginV
 
         {!configured ? (
           <div className="owner-login-warning">
-            Add `DASHBOARD_USERNAME`, `DASHBOARD_PASSWORD`, and `DASHBOARD_AUTH_SECRET` in Vercel Environment Variables.
+            Add `DASHBOARD_USERNAME`, `DASHBOARD_PASSWORD`, and `DASHBOARD_AUTH_SECRET` to this server&apos;s environment.
           </div>
         ) : null}
 

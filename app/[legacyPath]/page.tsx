@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { legacyPageBySlug, legacyPages } from "../legacy-content";
-import { absoluteUrl } from "../seo-utils";
 import { SimplePageShell } from "../simple-page-shell";
+import { wixMetadata } from "../wix-migration";
 
 type LegacyPathPageProps = {
   params?: {
@@ -18,24 +18,7 @@ export function generateMetadata({ params }: LegacyPathPageProps): Metadata {
   const page = params?.legacyPath ? legacyPageBySlug[params.legacyPath] : undefined;
   if (!page) return {};
 
-  return {
-    title: `${page.title} | Datacom Enterprise Pte Ltd`,
-    description: page.description,
-    alternates: {
-      canonical: absoluteUrl(`/${page.slug}`),
-    },
-    openGraph: {
-      title: page.title,
-      description: page.description,
-      type: "website",
-      url: absoluteUrl(`/${page.slug}`),
-    },
-    twitter: {
-      card: "summary",
-      title: page.title,
-      description: page.description,
-    },
-  };
+  return wixMetadata(`/${page.slug}`);
 }
 
 export default function LegacyPathPage({ params }: LegacyPathPageProps) {

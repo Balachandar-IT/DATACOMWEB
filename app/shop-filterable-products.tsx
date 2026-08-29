@@ -59,11 +59,33 @@ const buildProductHref = (product: ShopCatalogProduct) => product.productHref ||
 const productText = (product: ShopCatalogProduct) =>
   normalize(`${product.title} ${product.options.map((option) => option.values.join(" ")).join(" ")}`);
 
-const productHasOption = (product: ShopCatalogProduct, filterName: string, value: string) => {
+const productFilterValues = (product: ShopCatalogProduct, filterName: string) => {
+  const values = new Set<string>();
   const option = product.options.find((item) => item.name.toLowerCase() === filterName.toLowerCase());
+
+  option?.values.forEach((value) => values.add(value));
+
+  if (filterName === "Rack-U") {
+    for (const match of product.title.matchAll(/\b(\d{1,2})\s*u\b/gi)) {
+      values.add(`${Number(match[1])}U`);
+    }
+  }
+
+  return [...values];
+};
+
+const sortFilterValues = (filterName: string, values: string[]) => {
+  if (filterName === "Rack-U") {
+    return values.sort((left, right) => Number.parseInt(left, 10) - Number.parseInt(right, 10));
+  }
+
+  return values;
+};
+
+const productHasOption = (product: ShopCatalogProduct, filterName: string, value: string) => {
   const normalizedValue = normalize(value);
 
-  if (option?.values.some((item) => normalize(item) === normalizedValue)) {
+  if (productFilterValues(product, filterName).some((item) => normalize(item) === normalizedValue)) {
     return true;
   }
 
@@ -158,6 +180,24 @@ export function ShopFilterableProducts({ activePage, catalog = shopCatalog, cata
   const activePageIndex = Number(activePage) - 1;
   const pageProducts = catalogPages[activePageIndex] ?? catalogPages[0] ?? [];
   const isFiltering = category !== "All" || priceMax < maxPrice || hasActiveOptionFilters(selectedFilters);
+  const categoryProducts = useMemo(
+    () => catalog.filter((product) => productMatchesCategory(product, category)),
+    [catalog, category],
+  );
+  const availableFilterOptions = useMemo(() => {
+    return Object.fromEntries(
+      collapsedFilters
+        .filter((filter) => filterOptions[filter])
+        .map((filter) => {
+          const catalogValues = categoryProducts.flatMap((product) => productFilterValues(product, filter));
+          const values = filter === "Rack-U"
+            ? catalogValues.length > 0 ? catalogValues : filterOptions[filter]
+            : [...filterOptions[filter], ...catalogValues];
+
+          return [filter, sortFilterValues(filter, [...new Set(values)])];
+        }),
+    ) as Record<string, string[]>;
+  }, [categoryProducts]);
   const products = useMemo(() => {
     if (!isFiltering) {
       return pageProducts;
@@ -205,6 +245,11 @@ export function ShopFilterableProducts({ activePage, catalog = shopCatalog, cata
     });
   };
 
+  const selectCategory = (nextCategory: string) => {
+    setCategory(nextCategory);
+    setSelectedFilters({});
+  };
+
   const clearFilters = () => {
     setCategory("All");
     setPriceMax(maxPrice);
@@ -225,7 +270,7 @@ export function ShopFilterableProducts({ activePage, catalog = shopCatalog, cata
               <button
                 className={category === filter ? "is-active" : undefined}
                 key={filter}
-                onClick={() => setCategory(filter)}
+                onClick={() => selectCategory(filter)}
                 type="button"
               >
                 {filter}
@@ -276,9 +321,9 @@ export function ShopFilterableProducts({ activePage, catalog = shopCatalog, cata
                 })}
               </div>
             ) : null}
-            {filterOptions[filter] ? (
+            {availableFilterOptions[filter] ? (
               <div className="shop-checkbox-filter">
-                {filterOptions[filter].map((option) => (
+                {availableFilterOptions[filter].map((option) => (
                   <label key={option}>
                     <input
                       checked={selectedFilters[filter]?.includes(option) ?? false}

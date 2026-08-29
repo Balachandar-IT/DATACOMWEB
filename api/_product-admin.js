@@ -3,6 +3,8 @@ import { centsFromPrice } from "./_helpers.js";
 export async function ensureProductAdminSchema(db) {
   await db.query("ALTER TABLE products ADD COLUMN IF NOT EXISTS stock_quantity INTEGER NOT NULL DEFAULT 0");
   await db.query("ALTER TABLE product_variants ADD COLUMN IF NOT EXISTS stock_quantity INTEGER NOT NULL DEFAULT 0");
+  await db.query("ALTER TABLE product_options ADD COLUMN IF NOT EXISTS option_type VARCHAR(20) NOT NULL DEFAULT 'choice'");
+  await db.query("ALTER TABLE product_options ADD COLUMN IF NOT EXISTS choices_json JSONB NOT NULL DEFAULT '[]'::jsonb");
   await db.query("UPDATE products SET stock_quantity = 10 WHERE stock_status = 'in' AND stock_quantity = 0");
   await db.query("UPDATE product_variants SET stock_quantity = 10 WHERE stock_status = 'in' AND stock_quantity = 0");
 }
@@ -30,6 +32,15 @@ export function mapProductRow(row) {
   const options = normalizeJsonArray(row.options).map((option) => ({
     name: option.name,
     values: normalizeJsonArray(option.values ?? option.values_json),
+    type: option.type === "color" ? "color" : "choice",
+    choices: normalizeJsonArray(option.choices ?? option.choices_json),
+  }));
+  const variants = normalizeJsonArray(row.variants).map((variant) => ({
+    id: String(variant.id || ""),
+    price: formatMoney(variant.priceCents, row.currency),
+    priceCents: Number(variant.priceCents || 0),
+    selections: variant.selections && typeof variant.selections === "object" ? variant.selections : {},
+    stock: variant.stockStatus === "out" ? "out" : "in",
   }));
 
   return {
@@ -60,6 +71,7 @@ export function mapProductRow(row) {
     seoDescription: row.seo_description || "",
     descriptionHtml: row.description_html || "",
     options,
+    variants,
     updatedAt: row.updated_at,
   };
 }
@@ -81,11 +93,27 @@ export async function listAdminProducts(db, { slug } = {}) {
               '[]'::jsonb
             ) AS gallery_images,
             COALESCE(
-              (SELECT jsonb_agg(jsonb_build_object('name', po.name, 'values', po.values_json) ORDER BY po.sort_order, po.id)
+              (SELECT jsonb_agg(jsonb_build_object(
+                'name', po.name,
+                'type', po.option_type,
+                'values', po.values_json,
+                'choices', po.choices_json
+              ) ORDER BY po.sort_order, po.id)
                FROM product_options po
                WHERE po.product_id = p.id),
               '[]'::jsonb
-            ) AS options
+            ) AS options,
+            COALESCE(
+              (SELECT jsonb_agg(jsonb_build_object(
+                'id', pv.id,
+                'selections', pv.option_values_json,
+                'priceCents', pv.price_cents,
+                'stockStatus', pv.stock_status
+              ) ORDER BY pv.id)
+               FROM product_variants pv
+               WHERE pv.product_id = p.id),
+              '[]'::jsonb
+            ) AS variants
      FROM products p
      ${where}
      ORDER BY p.updated_at DESC
@@ -100,14 +128,27 @@ function normalizeOptions(options) {
   return options
     .map((option) => ({
       name: String(option.name || "").trim(),
+      type: option.type === "color" ? "color" : "choice",
       values: Array.isArray(option.values)
         ? option.values.map((value) => String(value).trim()).filter(Boolean)
         : [],
+      choices: Array.isArray(option.choices) ? option.choices : [],
     }))
     .filter((option) => option.name);
 }
 
-function buildVariants(options) {
+function buildVariants(options, providedVariants = []) {
+  if (Array.isArray(providedVariants) && providedVariants.length > 0) {
+    return providedVariants
+      .map((variant) => ({
+        key: options.map((option) => variant.selections?.[option.name]).filter(Boolean).join(" / "),
+        priceCents: Number(variant.priceCents) || centsFromPrice(variant.price),
+        stock: variant.stock === "out" ? "out" : "in",
+        values: variant.selections && typeof variant.selections === "object" ? variant.selections : {},
+      }))
+      .filter((variant) => variant.key);
+  }
+
   const usableOptions = options.filter((option) => option.values.length > 0);
   if (!usableOptions.length) return [];
 
@@ -199,14 +240,14 @@ export async function saveAdminProduct(db, payload) {
   await db.query("DELETE FROM product_options WHERE product_id = $1", [productId]);
   for (const [index, option] of options.entries()) {
     await db.query(
-      `INSERT INTO product_options (product_id, name, values_json, sort_order)
-       VALUES ($1, $2, $3::jsonb, $4)`,
-      [productId, option.name, JSON.stringify(option.values), index],
+      `INSERT INTO product_options (product_id, name, option_type, values_json, choices_json, sort_order)
+       VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6)`,
+      [productId, option.name, option.type, JSON.stringify(option.values), JSON.stringify(option.choices), index],
     );
   }
 
   await db.query("DELETE FROM product_variants WHERE product_id = $1", [productId]);
-  for (const variant of buildVariants(options)) {
+  for (const variant of buildVariants(options, payload.variants)) {
     await db.query(
       `INSERT INTO product_variants
         (product_id, variant_key, option_values_json, price_cents, stock_status, stock_quantity)
@@ -215,9 +256,9 @@ export async function saveAdminProduct(db, payload) {
         productId,
         variant.key,
         JSON.stringify(variant.values),
-        centsFromPrice(payload.price),
-        stockQuantity <= 0 || payload.stock === "out" ? "out" : "in",
-        stockQuantity,
+        variant.priceCents ?? centsFromPrice(payload.price),
+        variant.stock ?? (stockQuantity <= 0 || payload.stock === "out" ? "out" : "in"),
+        (variant.stock ?? payload.stock) === "out" ? 0 : stockQuantity,
       ],
     );
   }

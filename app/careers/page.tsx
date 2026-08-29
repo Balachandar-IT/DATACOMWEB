@@ -1,4 +1,7 @@
 import { SimplePageShell } from "../simple-page-shell";
+import { wixMetadata } from "../wix-migration";
+
+export const metadata = wixMetadata("/careers");
 
 const responsibilities = [
   "Provide high quality customer services and attend user calls & emails on priority",

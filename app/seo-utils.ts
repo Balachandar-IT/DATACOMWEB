@@ -1,5 +1,6 @@
 import { shopCatalog } from "./shop-catalog";
 import { legacyCategoryPaths, legacyPagePaths, legacyPostPaths } from "./legacy-content";
+import wixMigrationData from "./wix-migration-data.json";
 
 export const siteUrl = "https://www.datacom-sg.com";
 
@@ -18,6 +19,8 @@ export const staticSeoPaths = [
   "/return-and-refund-policy",
   "/terms-and-conditions",
   "/privacy-policy",
+  "/product-category",
+  ...Object.keys(wixMigrationData.blogCategories).map((slug) => `/explore/categories/${slug}`),
   ...legacyPagePaths,
   ...legacyCategoryPaths,
   ...legacyPostPaths,
@@ -31,7 +34,7 @@ export function priceToNumber(price: string) {
   return Number(String(price).replace(/[^\d.]/g, "")) || 0;
 }
 
-export function productStructuredData(slug: string) {
+export function productStructuredData(slug: string, originalDescription?: string, originalBrand?: string) {
   const product = shopCatalog.find((item) => item.slug === slug);
   if (!product) return null;
   const images = (product.galleryImages.length ? product.galleryImages : [product.image]).map(absoluteUrl);
@@ -41,9 +44,9 @@ export function productStructuredData(slug: string) {
     "@type": "Product",
     brand: {
       "@type": "Brand",
-      name: product.title.toLowerCase().includes("tough") ? "TOUGH" : "Datacom Enterprise",
+      name: originalBrand || (product.title.toLowerCase().includes("tough") ? "TOUGH" : "Datacom Enterprise"),
     },
-    description: `Buy or enquire about ${product.title} from Datacom Enterprise Pte Ltd Singapore.`,
+    description: originalDescription || `Buy or enquire about ${product.title} from Datacom Enterprise Pte Ltd Singapore.`,
     image: images,
     name: product.title,
     offers: {

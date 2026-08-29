@@ -14,7 +14,7 @@ export function getApiBase() {
   }
 
   if (typeof window !== "undefined" && window.location.hostname === "localhost") {
-    return "http://localhost:4000";
+    return "http://127.0.0.1:4100";
   }
   return "/api";
 }

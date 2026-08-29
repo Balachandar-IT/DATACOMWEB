@@ -1,0 +1,174 @@
+{
+  "generatedAt": "2026-08-28T01:39:45.262Z",
+  "pages": [
+    {
+      "path": "/about",
+      "canonicalImages": 12,
+      "desktopMapped": 6,
+      "mobileMapped": 6,
+      "desktopVideos": [],
+      "mobileVideos": []
+    },
+    {
+      "path": "/accessories",
+      "canonicalImages": 31,
+      "desktopMapped": 31,
+      "mobileMapped": 16,
+      "desktopVideos": [],
+      "mobileVideos": []
+    },
+    {
+      "path": "/all-products",
+      "canonicalImages": 64,
+      "desktopMapped": 64,
+      "mobileMapped": 57,
+      "desktopVideos": [
+        "11062b_7e61ffd6dbb040ee8b0e4dc604e8fd4e",
+        "11062b_d9d09cb86801423cb90cb05dc02ca58f",
+        "11062b_456cb078f5fb4deaa2845361aa665cf0",
+        "11062b_fce4349362194db9a95427b6d511ebaf",
+        "11062b_193233ac68a84f4f881f6e5484cd3e84",
+        "11062b_4402568a97474297baea6f7a1f16a2b2"
+      ],
+      "mobileVideos": []
+    },
+    {
+      "path": "/apc-products",
+      "canonicalImages": 9,
+      "desktopMapped": 9,
+      "mobileMapped": 9,
+      "desktopVideos": [
+        "11062b_4f14b356c1df4854968cf1cc94ca98c5",
+        "ab07e4_c4fa2e775ba843febe06f15cb02cddf0"
+      ],
+      "mobileVideos": [
+        "ab07e4_c4fa2e775ba843febe06f15cb02cddf0"
+      ]
+    },
+    {
+      "path": "/apple-products",
+      "canonicalImages": 43,
+      "desktopMapped": 43,
+      "mobileMapped": 43,
+      "desktopVideos": [
+        "11062b_7e61ffd6dbb040ee8b0e4dc604e8fd4e"
+      ],
+      "mobileVideos": []
+    },
+    {
+      "path": "/business-it-products-2",
+      "canonicalImages": 60,
+      "desktopMapped": 60,
+      "mobileMapped": 37,
+      "desktopVideos": [],
+      "mobileVideos": []
+    },
+    {
+      "path": "/business-it-products-2-1",
+      "canonicalImages": 63,
+      "desktopMapped": 62,
+      "mobileMapped": 39,
+      "desktopVideos": [],
+      "mobileVideos": []
+    },
+    {
+      "path": "/dell-products",
+      "canonicalImages": 44,
+      "desktopMapped": 44,
+      "mobileMapped": 34,
+      "desktopVideos": [
+        "11062b_7e61ffd6dbb040ee8b0e4dc604e8fd4e",
+        "11062b_193233ac68a84f4f881f6e5484cd3e84",
+        "11062b_4402568a97474297baea6f7a1f16a2b2"
+      ],
+      "mobileVideos": []
+    },
+    {
+      "path": "/home",
+      "canonicalImages": 66,
+      "desktopMapped": 66,
+      "mobileMapped": 20,
+      "desktopVideos": [
+        "11062b_456cb078f5fb4deaa2845361aa665cf0",
+        "ab07e4_a4d23106193e4106a738fad44174142f"
+      ],
+      "mobileVideos": [
+        "ab07e4_a4d23106193e4106a738fad44174142f"
+      ]
+    },
+    {
+      "path": "/hp-products",
+      "canonicalImages": 61,
+      "desktopMapped": 61,
+      "mobileMapped": 48,
+      "desktopVideos": [
+        "11062b_7e61ffd6dbb040ee8b0e4dc604e8fd4e",
+        "11062b_14ca44a138d942f78374f7751ac5942f",
+        "11062b_4402568a97474297baea6f7a1f16a2b2",
+        "11062b_456cb078f5fb4deaa2845361aa665cf0"
+      ],
+      "mobileVideos": []
+    },
+    {
+      "path": "/it-support-maintenance-services",
+      "canonicalImages": 8,
+      "desktopMapped": 8,
+      "mobileMapped": 8,
+      "desktopVideos": [],
+      "mobileVideos": []
+    },
+    {
+      "path": "/lenovo-products",
+      "canonicalImages": 47,
+      "desktopMapped": 47,
+      "mobileMapped": 36,
+      "desktopVideos": [
+        "11062b_7e61ffd6dbb040ee8b0e4dc604e8fd4e"
+      ],
+      "mobileVideos": []
+    },
+    {
+      "path": "/product-category-1",
+      "canonicalImages": 9,
+      "desktopMapped": 9,
+      "mobileMapped": 9,
+      "desktopVideos": [],
+      "mobileVideos": []
+    },
+    {
+      "path": "/promotion",
+      "canonicalImages": 12,
+      "desktopMapped": 12,
+      "mobileMapped": 11,
+      "desktopVideos": [
+        "11062b_7e61ffd6dbb040ee8b0e4dc604e8fd4e",
+        "11062b_456cb078f5fb4deaa2845361aa665cf0"
+      ],
+      "mobileVideos": []
+    },
+    {
+      "path": "/server-products",
+      "canonicalImages": 74,
+      "desktopMapped": 74,
+      "mobileMapped": 56,
+      "desktopVideos": [
+        "11062b_7e61ffd6dbb040ee8b0e4dc604e8fd4e",
+        "11062b_4340bbcd93f14d92b07da0b006fc5f43",
+        "11062b_4402568a97474297baea6f7a1f16a2b2"
+      ],
+      "mobileVideos": []
+    },
+    {
+      "path": "/synology-products",
+      "canonicalImages": 39,
+      "desktopMapped": 39,
+      "mobileMapped": 38,
+      "desktopVideos": [
+        "11062b_7e61ffd6dbb040ee8b0e4dc604e8fd4e",
+        "11062b_4340bbcd93f14d92b07da0b006fc5f43",
+        "11062b_4402568a97474297baea6f7a1f16a2b2"
+      ],
+      "mobileVideos": []
+    }
+  ]
+}
